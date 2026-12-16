@@ -1,12 +1,16 @@
 /* ==========================================================================
-   LexiClimb OS — Core Engine, Smart SRS, Persistence, Speech & Motion
+   LexiClimb OS — Core Engine, Smart SRS, Dual Persistence, Multi-Voice & Motion
    ========================================================================== */
 (() => {
   "use strict";
 
   const { MODS, LVLS, TIERS, POS, T, D } = window.LEXI_DATA;
-  const STORAGE_KEY = "lexiclimb_v4_state";
+  const PROFILES_INDEX_KEY = "lexiclimb_v4_profiles";
+  const ACTIVE_PROFILE_KEY = "lexiclimb_v4_active_profile";
+  const DEFAULT_STORAGE_KEY = "lexiclimb_v4_state";
   const LEGACY_KEY = "lexiclimb_2310_complete_progress";
+  const IDB_NAME = "LexiClimbDB";
+  const IDB_STORE = "profiles";
   const DAY_MS = 86400000;
   const SRS_INTERVAL_DAYS = [0, 1, 3, 7, 16, 35];
 
@@ -26,12 +30,40 @@
     hideHint: false,
     showDetails: true,
     lenientCloze: true,
+    speechEngine: "hybrid",
+    voicePreset: "neutral",
     accent: "en-GB",
     voice: "auto",
+    pitch: 100,
     rate: 95,
     autoSpeak: false,
     uiSfx: false,
   };
+
+  // Voice character profiles (distinct gender preference, pitch & rate)
+  const VOICE_PRESETS = {
+    neutral: { label: "Стандартний", gender: "any", pitch: 100, rate: 95 },
+    warm_f: { label: "Жіночий теплий", gender: "female", pitch: 108, rate: 90 },
+    crisp_f: { label: "Жіночий чіткий", gender: "female", pitch: 115, rate: 100 },
+    warm_m: { label: "Чоловічий теплий", gender: "male", pitch: 88, rate: 90 },
+    deep_m: { label: "Чоловічий грубий", gender: "male", pitch: 72, rate: 84 },
+    clinical: { label: "Клінічний", gender: "any", pitch: 96, rate: 78 },
+    random_mix: { label: "Мікс", gender: "random", pitch: 100, rate: 94 },
+  };
+
+  const FEMALE_VOICE_HINTS = [
+    "female", "woman", "samantha", "serena", "karen", "moira", "victoria", "fiona",
+    "tessa", "sonia", "libby", "jenny", "aria", "ava", "emma", "natasha", "zira",
+    "hazel", "susan", "catherine", "martha", "stephanie", "shelly", "sandy", "flo",
+    "kathy", "sara", "clara", "maisie", "kate", "olivia", "amy", "joanna", "kendra",
+    "kimberly", "salli", "nicole", "raveena", "google us english", "sfg",
+  ];
+  const MALE_VOICE_HINTS = [
+    "male", "man", "daniel", "arthur", "oliver", "george", "ryan", "guy", "andrew",
+    "brian", "christopher", "eric", "steffan", "william", "david", "mark", "james",
+    "thomas", "fred", "ralph", "albert", "reed", "rocko", "eddy", "grandpa", "bruce",
+    "matthew", "joey", "justin", "russell", "geraint", "liam", "connor", "mitchell",
+  ];
 
   // Build normalized items array (2310 terms)
   const ITEMS = D.map((r, i) => ({
@@ -50,8 +82,11 @@
   }));
   const ITEM_BY_ID = new Map(ITEMS.map((x) => [x.id, x]));
 
-  // Application State
-  let state = loadState();
+  // Multi-profile registry
+  let profiles = loadProfilesIndex();
+  let activeProfileId = loadActiveProfileId();
+  let state = loadStateSync(activeProfileId);
+
   let gridLimit = 60;
   let qzDeck = [];
   let qzIndex = 0;
@@ -67,6 +102,9 @@
   let clHintLen = 0;
   let audioCtx = null;
   let voicesCache = [];
+  let activeAudioEl = null;
+  const dictAudioCache = new Map();
+  const customAudioMap = new Map(); // normalized key (lc_0 or word) -> objectURL
 
   // =========================================================================
   // Helpers: Dates, Escaping, Toasts, Web Audio Micro-SFX
@@ -88,7 +126,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  function showToast(msg, duration = 2600) {
+  function showToast(msg, duration = 2700) {
     const stack = document.getElementById("toast-stack");
     const el = document.createElement("div");
     el.className = "toast";
@@ -143,8 +181,85 @@
   }
 
   // =========================================================================
-  // Persistence, Legacy Auto-Migration & Sync Code
+  // Dual Redundant Storage: LocalStorage + IndexedDB + Multi-Profile
   // =========================================================================
+  function profileStorageKey(pid) {
+    return pid === "default" ? DEFAULT_STORAGE_KEY : `lexiclimb_v4_profile_${pid}`;
+  }
+
+  function loadProfilesIndex() {
+    try {
+      const raw = localStorage.getItem(PROFILES_INDEX_KEY);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+    } catch (_) {}
+    return [{ id: "default", name: "Основний" }];
+  }
+
+  function saveProfilesIndex() {
+    try {
+      localStorage.setItem(PROFILES_INDEX_KEY, JSON.stringify(profiles));
+      localStorage.setItem(ACTIVE_PROFILE_KEY, activeProfileId);
+    } catch (_) {}
+  }
+
+  function loadActiveProfileId() {
+    try {
+      const id = localStorage.getItem(ACTIVE_PROFILE_KEY);
+      if (id && profiles.some((p) => p.id === id)) return id;
+    } catch (_) {}
+    return "default";
+  }
+
+  function openIdb() {
+    return new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) return reject(new Error("no-idb"));
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function idbSet(key, val) {
+    try {
+      const db = await openIdb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(val, key);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function idbGet(key) {
+    try {
+      const db = await openIdb();
+      const res = await new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, "readonly");
+        const r = tx.objectStore(IDB_STORE).get(key);
+        r.onsuccess = () => resolve(r.result);
+        r.onerror = () => reject(r.error);
+      });
+      db.close();
+      return res;
+    } catch (_) {
+      return null;
+    }
+  }
+
   function createEmptyState() {
     return {
       version: 4,
@@ -169,48 +284,55 @@
     };
   }
 
-  function loadState() {
+  function hydrateState(parsed) {
     const base = createEmptyState();
+    if (!parsed || typeof parsed !== "object") return base;
+    base.progress = parsed.progress || {};
+    base.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+    base.daily = parsed.daily || {};
+    base.stats = { ...base.stats, ...(parsed.stats || {}) };
+    if (parsed.ui) {
+      base.ui = {
+        ...base.ui,
+        ...parsed.ui,
+        filters: { ...base.ui.filters, ...(parsed.ui.filters || {}) },
+      };
+    }
+    return base;
+  }
+
+  function loadStateSync(pid) {
+    let base = createEmptyState();
+    const key = profileStorageKey(pid);
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(key);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          base.progress = parsed.progress || {};
-          base.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
-          base.daily = parsed.daily || {};
-          base.stats = { ...base.stats, ...(parsed.stats || {}) };
-          if (parsed.ui) {
-            base.ui = {
-              ...base.ui,
-              ...parsed.ui,
-              filters: { ...base.ui.filters, ...(parsed.ui.filters || {}) },
-            };
-          }
-        }
+        base = hydrateState(JSON.parse(raw));
       }
-      // Seamless migration from legacy LexiClimb v3 progress key
-      const legacyRaw = localStorage.getItem(LEGACY_KEY);
-      if (legacyRaw) {
-        const legacy = JSON.parse(legacyRaw);
-        let migrated = 0;
-        for (const [id, st] of Object.entries(legacy || {})) {
-          if (!ITEM_BY_ID.has(id)) continue;
-          if (!base.progress[id] && (st === "mastered" || st === "learning")) {
-            base.progress[id] = {
-              s: st,
-              box: st === "mastered" ? 3 : 1,
-              due: st === "mastered" ? Date.now() + 7 * DAY_MS : Date.now(),
-              reps: 1,
-              lapses: st === "learning" ? 1 : 0,
-              star: false,
-              updated: Date.now(),
-            };
-            migrated++;
+      // Seamless migration from legacy v3 key only for default profile
+      if (pid === "default") {
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          let migrated = 0;
+          for (const [id, st] of Object.entries(legacy || {})) {
+            if (!ITEM_BY_ID.has(id)) continue;
+            if (!base.progress[id] && (st === "mastered" || st === "learning")) {
+              base.progress[id] = {
+                s: st,
+                box: st === "mastered" ? 3 : 1,
+                due: st === "mastered" ? Date.now() + 7 * DAY_MS : Date.now(),
+                reps: 1,
+                lapses: st === "learning" ? 1 : 0,
+                star: false,
+                updated: Date.now(),
+              };
+              migrated++;
+            }
           }
-        }
-        if (migrated > 0) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
+          if (migrated > 0) {
+            localStorage.setItem(key, JSON.stringify(base));
+          }
         }
       }
     } catch (e) {
@@ -219,23 +341,65 @@
     return base;
   }
 
+  async function initStorageDurability() {
+    let persistentGranted = false;
+    try {
+      if (navigator.storage?.persist) {
+        persistentGranted = await navigator.storage.persist();
+      }
+    } catch (_) {}
+
+    // If LocalStorage had zero progress, check if IndexedDB backup has saved data!
+    const key = profileStorageKey(activeProfileId);
+    const localCount = Object.keys(state.progress || {}).length;
+    const idbData = await idbGet(key);
+    if (localCount === 0 && idbData && idbData.progress && Object.keys(idbData.progress).length > 0) {
+      state = hydrateState(idbData);
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+      } catch (_) {}
+      refreshAllViews();
+      syncSettingsControls();
+      showToast("🛡️ Прогрес автоматично відновлено з резервного IndexedDB!");
+    } else {
+      // Mirror current state into IndexedDB right away
+      await idbSet(key, state);
+    }
+
+    const pill = document.getElementById("storage-persist-pill");
+    if (pill) {
+      pill.textContent = persistentGranted ? "Захищено (Persistent + IDB) ✓" : "LocalStorage + IDB ✓";
+    }
+  }
+
   let saveTimer = null;
   function saveState(immediate = false) {
     const commit = () => {
+      const key = profileStorageKey(activeProfileId);
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        // Mirror basic status map to legacy key for backward compatibility
-        const legacyMap = {};
-        for (const [id, rec] of Object.entries(state.progress)) {
-          if (rec && (rec.s === "mastered" || rec.s === "learning")) {
-            legacyMap[id] = rec.s;
+        localStorage.setItem(key, JSON.stringify(state));
+        if (activeProfileId === "default") {
+          const legacyMap = {};
+          for (const [id, rec] of Object.entries(state.progress)) {
+            if (rec && (rec.s === "mastered" || rec.s === "learning")) legacyMap[id] = rec.s;
           }
+          localStorage.setItem(LEGACY_KEY, JSON.stringify(legacyMap));
         }
-        localStorage.setItem(LEGACY_KEY, JSON.stringify(legacyMap));
-      } catch (e) {
-        showToast("⚠️ Не вдалося зберегти в localStorage (перевір режим інкогніто)");
+      } catch (_) {
+        showToast("⚠️ Локальне сховище переповнене — збережено в IndexedDB");
       }
+      // Mirror asynchronously to IndexedDB for dual-storage safety
+      idbSet(key, state).then((ok) => {
+        const pill = document.getElementById("storage-persist-pill");
+        if (pill && ok) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, "0");
+          const mm = String(now.getMinutes()).padStart(2, "0");
+          pill.textContent = `Збережено о ${hh}:${mm} (LS+IDB) ✓`;
+        }
+      });
     };
+
     if (immediate) {
       clearTimeout(saveTimer);
       commit();
@@ -246,6 +410,35 @@
     updateTelemetry();
   }
 
+  function renderProfileBar() {
+    const wrap = document.getElementById("profile-pills");
+    if (!wrap) return;
+    wrap.innerHTML = profiles
+      .map(
+        (p) =>
+          `<button type="button" class="profile-pill ${p.id === activeProfileId ? "active" : ""}" data-profile="${escHtml(p.id)}">${escHtml(p.name)}</button>`
+      )
+      .join("");
+  }
+
+  async function switchProfile(pid) {
+    if (pid === activeProfileId) return;
+    saveState(true);
+    activeProfileId = pid;
+    saveProfilesIndex();
+    state = loadStateSync(pid);
+    if (Object.keys(state.progress).length === 0) {
+      const idbData = await idbGet(profileStorageKey(pid));
+      if (idbData) state = hydrateState(idbData);
+    }
+    applySettingsToDOM();
+    syncSettingsControls();
+    restoreUIFromState();
+    renderProfileBar();
+    const prof = profiles.find((p) => p.id === pid);
+    showToast(`Профіль перемкнено: ${prof ? prof.name : pid}`);
+  }
+
   function getRec(id) {
     return state.progress[id] || { s: "new", box: 0, due: 0, reps: 0, lapses: 0, star: false, updated: 0 };
   }
@@ -253,7 +446,6 @@
   function recordDailyActivity() {
     const k = todayKey();
     state.daily[k] = (state.daily[k] || 0) + 1;
-    // Prune entries older than 90 days to keep storage super lean
     const keys = Object.keys(state.daily).sort();
     if (keys.length > 90) {
       keys.slice(0, keys.length - 90).forEach((old) => delete state.daily[old]);
@@ -313,7 +505,7 @@
     return false;
   }
 
-  // Compact Sync Code (UTF-8 safe Base64)
+  // Compact Sync Code (UTF-8 safe Base64) + URL Share Link (#sync=LC4:...)
   function encodeSyncCode() {
     const compactProg = [];
     for (const [id, rec] of Object.entries(state.progress)) {
@@ -371,6 +563,19 @@
     syncSettingsControls();
     saveState(true);
     refreshAllViews();
+  }
+
+  function checkUrlSyncHash() {
+    const hash = window.location.hash || "";
+    if (!hash.startsWith("#sync=LC4:")) return;
+    const code = decodeURIComponent(hash.slice(6));
+    try {
+      applySyncCode(code);
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      showToast("🔗 Прогрес автоматично відновлено за посиланням-бекапом!");
+    } catch (err) {
+      showToast(`❌ Посилання-бекап пошкоджене: ${err.message}`);
+    }
   }
 
   // =========================================================================
@@ -449,7 +654,6 @@
     });
   }
 
-  // View Transitions helper
   const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
   function withViewTransition(fn) {
     if (
@@ -464,8 +668,15 @@
   }
 
   // =========================================================================
-  // Speech Synthesis Engine
+  // Multi-Engine & Multi-Voice Speech Module
   // =========================================================================
+  function classifyVoiceGender(voice) {
+    const n = (voice.name || "").toLowerCase();
+    if (FEMALE_VOICE_HINTS.some((h) => n.includes(h))) return "female";
+    if (MALE_VOICE_HINTS.some((h) => n.includes(h))) return "male";
+    return "other";
+  }
+
   function populateVoices() {
     if (!("speechSynthesis" in window)) return;
     const all = window.speechSynthesis.getVoices();
@@ -474,29 +685,179 @@
     const sel = document.getElementById("set-voice");
     if (!sel) return;
     const cur = state.settings.voice;
-    sel.innerHTML =
-      '<option value="auto">Автопідбір за акцентом</option>' +
-      voicesCache
-        .map((v) => `<option value="${escHtml(v.name)}">${escHtml(v.name)} (${escHtml(v.lang)})</option>`)
-        .join("");
+
+    const fem = voicesCache.filter((v) => classifyVoiceGender(v) === "female");
+    const mal = voicesCache.filter((v) => classifyVoiceGender(v) === "male");
+    const oth = voicesCache.filter((v) => classifyVoiceGender(v) === "other");
+
+    const mkOpts = (arr) =>
+      arr.map((v) => `<option value="${escHtml(v.name)}">${escHtml(v.name)} (${escHtml(v.lang)})</option>`).join("");
+
+    let html = '<option value="auto">Автопідбір за характером і акцентом</option>';
+    if (fem.length) html += `<optgroup label="👩 Жіночі голоси">${mkOpts(fem)}</optgroup>`;
+    if (mal.length) html += `<optgroup label="👨 Чоловічі голоси">${mkOpts(mal)}</optgroup>`;
+    if (oth.length) html += `<optgroup label="🌐 Інші англійські голоси">${mkOpts(oth)}</optgroup>`;
+
+    sel.innerHTML = html;
     if (cur === "auto" || voicesCache.some((v) => v.name === cur)) sel.value = cur;
   }
 
-  function speakTerm(text) {
-    if (!("speechSynthesis" in window) || !text) return;
-    window.speechSynthesis.cancel();
-    const clean = text.replace(/\(.*?\)/g, "").split("/")[0].trim();
-    const u = new SpeechSynthesisUtterance(clean);
-    u.lang = state.settings.accent || "en-GB";
-    u.rate = (state.settings.rate || 95) / 100;
-    if (state.settings.voice && state.settings.voice !== "auto") {
-      const match = voicesCache.find((v) => v.name === state.settings.voice);
-      if (match) u.voice = match;
-    } else {
-      const langPref = voicesCache.find((v) => v.lang.toLowerCase() === u.lang.toLowerCase());
-      if (langPref) u.voice = langPref;
+  function stopCurrentAudio() {
+    if (activeAudioEl) {
+      try {
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+      } catch (_) {}
+      activeAudioEl = null;
     }
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+  }
+
+  function playAudioUrl(url, rate = 1.0) {
+    return new Promise((resolve, reject) => {
+      const audio = new Audio(url);
+      audio.playbackRate = Math.max(0.65, Math.min(1.4, rate));
+      activeAudioEl = audio;
+      audio.onended = () => resolve(true);
+      audio.onerror = () => reject(new Error("audio-load-failed"));
+      const p = audio.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(reject);
+      }
+    });
+  }
+
+  async function fetchDictionaryAudioUrl(cleanTerm, accent) {
+    // Only single clean words exist in Free Dictionary API
+    const word = cleanTerm.toLowerCase().replace(/[^a-z'-]/g, "");
+    if (!word || cleanTerm.includes(" ")) return null;
+    const cacheKey = `${word}|${accent}`;
+    if (dictAudioCache.has(cacheKey)) return dictAudioCache.get(cacheKey);
+
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 2400);
+      const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(word)}`, {
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (!res.ok) {
+        dictAudioCache.set(cacheKey, null);
+        return null;
+      }
+      const data = await res.json();
+      const audios = [];
+      for (const entry of data || []) {
+        for (const ph of entry.phonetics || []) {
+          if (ph.audio) audios.push(ph.audio);
+        }
+      }
+      if (!audios.length) {
+        dictAudioCache.set(cacheKey, null);
+        return null;
+      }
+      const tag = accent === "en-US" ? "-us" : accent === "en-AU" ? "-au" : "-uk";
+      const best = audios.find((u) => u.toLowerCase().includes(tag)) || audios[0];
+      dictAudioCache.set(cacheKey, best);
+      return best;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function speakViaTTS(cleanText) {
+    if (!("speechSynthesis" in window) || !cleanText) return;
+    window.speechSynthesis.cancel();
+    const s = state.settings;
+    const presetKey = s.voicePreset || "neutral";
+    const preset = VOICE_PRESETS[presetKey] || VOICE_PRESETS.neutral;
+
+    const u = new SpeechSynthesisUtterance(cleanText);
+    let targetLang = s.accent || "en-GB";
+    let pitchVal = (s.pitch || 100) / 100;
+    let rateVal = (s.rate || 95) / 100;
+    let chosenVoice = null;
+
+    if (presetKey === "random_mix" && voicesCache.length) {
+      const accents = ["en-GB", "en-US", "en-AU"];
+      targetLang = accents[Math.floor(Math.random() * accents.length)];
+      chosenVoice = voicesCache[Math.floor(Math.random() * voicesCache.length)];
+      pitchVal = 0.78 + Math.random() * 0.38; // 0.78..1.16 diverse timbre
+      rateVal = Math.max(0.75, Math.min(1.12, rateVal + (Math.random() * 0.14 - 0.07)));
+    } else {
+      if (s.voice && s.voice !== "auto") {
+        chosenVoice = voicesCache.find((v) => v.name === s.voice) || null;
+      }
+      if (!chosenVoice && voicesCache.length) {
+        const wantGender = preset.gender;
+        const byLang = voicesCache.filter((v) => v.lang.toLowerCase() === targetLang.toLowerCase());
+        const pool = byLang.length ? byLang : voicesCache;
+        if (wantGender === "female" || wantGender === "male") {
+          chosenVoice =
+            pool.find((v) => classifyVoiceGender(v) === wantGender) ||
+            voicesCache.find((v) => classifyVoiceGender(v) === wantGender) ||
+            pool[0];
+        } else {
+          chosenVoice = pool[0];
+        }
+      }
+    }
+
+    u.lang = chosenVoice?.lang || targetLang;
+    u.pitch = Math.max(0.5, Math.min(1.6, pitchVal));
+    u.rate = Math.max(0.55, Math.min(1.5, rateVal));
+    if (chosenVoice) u.voice = chosenVoice;
     window.speechSynthesis.speak(u);
+  }
+
+  async function speakTerm(text, itemId = null) {
+    if (!text) return;
+    stopCurrentAudio();
+    const clean = text.replace(/\(.*?\)/g, "").split("/")[0].trim();
+    const eng = state.settings.speechEngine || "hybrid";
+    const rateVal = (state.settings.rate || 95) / 100;
+
+    // 1. Custom cloned voice pack (local folder upload OR hosted audio/custom/{id}.mp3)
+    if (eng === "custom" || customAudioMap.size > 0) {
+      const normWord = clean.toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+      const localUrl =
+        (itemId && customAudioMap.get(itemId.toLowerCase())) ||
+        customAudioMap.get(normWord) ||
+        customAudioMap.get(clean.toLowerCase());
+      if (localUrl) {
+        try {
+          await playAudioUrl(localUrl, rateVal);
+          return;
+        } catch (_) {}
+      }
+      if (eng === "custom" && itemId) {
+        try {
+          await playAudioUrl(`audio/custom/${itemId}.mp3`, rateVal);
+          return;
+        } catch (_) {
+          // Graceful fallback to TTS if hosted file not present yet
+        }
+      }
+    }
+
+    // 2. Studio Dictionary HD Audio (when engine is 'dictionary' or 'hybrid' with neutral preset)
+    const useDict =
+      eng === "dictionary" ||
+      (eng === "hybrid" && state.settings.voicePreset === "neutral" && state.settings.voice === "auto");
+    if (useDict && navigator.onLine) {
+      const dictUrl = await fetchDictionaryAudioUrl(clean, state.settings.accent || "en-GB");
+      if (dictUrl) {
+        try {
+          await playAudioUrl(dictUrl, rateVal);
+          return;
+        } catch (_) {}
+      }
+    }
+
+    // 3. Offline System TTS with selected voice character, gender, pitch & speed
+    speakViaTTS(clean);
   }
 
   // =========================================================================
@@ -531,6 +892,9 @@
     const lblEl = document.getElementById("qz-accent-lbl");
     if (lblEl) lblEl.textContent = accentLabel;
 
+    const quickPreset = document.getElementById("qz-voice-preset");
+    if (quickPreset) quickPreset.value = s.voicePreset || "neutral";
+
     const srsPill = document.getElementById("qz-srs-pill");
     if (srsPill) {
       srsPill.textContent = { srs: "Smart SRS", seq: "По порядку", random: "Випадково" }[s.deckOrder] || "Smart SRS";
@@ -559,8 +923,12 @@
     document.getElementById("set-hide-hint").checked = !!s.hideHint;
     document.getElementById("set-show-details").checked = !!s.showDetails;
     document.getElementById("set-lenient-cloze").checked = !!s.lenientCloze;
-    document.getElementById("set-rate").value = s.rate;
-    document.getElementById("val-rate").textContent = `${(s.rate / 100).toFixed(2)}x`;
+    document.getElementById("set-speech-engine").value = s.speechEngine || "hybrid";
+    document.getElementById("set-voice-preset").value = s.voicePreset || "neutral";
+    document.getElementById("set-pitch").value = s.pitch || 100;
+    document.getElementById("val-pitch").textContent = ((s.pitch || 100) / 100).toFixed(2);
+    document.getElementById("set-rate").value = s.rate || 95;
+    document.getElementById("val-rate").textContent = `${((s.rate || 95) / 100).toFixed(2)}x`;
     document.getElementById("set-auto-speak").checked = !!s.autoSpeak;
     document.getElementById("set-ui-sfx").checked = !!s.uiSfx;
     populateVoices();
@@ -585,7 +953,6 @@
     document.getElementById("global-counter").textContent = `${mastered} / ${counts.all}`;
     document.getElementById("st-total-cnt").textContent = counts.all;
 
-    // SVG circular progress rings (circumference = 2*pi*9 = 56.55)
     const C = 56.55;
     const pctMastery = counts.all ? mastered / counts.all : 0;
     document.getElementById("hdr-mastery-ring").style.strokeDashoffset = (C * (1 - pctMastery)).toFixed(2);
@@ -732,7 +1099,7 @@
       document.getElementById("qz-idx").textContent = "0";
       document.getElementById("qz-term").textContent = "Немає карток за фільтром";
       document.getElementById("qz-pos").textContent = "—";
-      document.getElementById("qz-topic").textContent = "Змініть фільтри або вимкніть «Лише невивчені»";
+      document.getElementById("qz-topic").textContent = "Змініть фільтри або вимкніть «Невивчені»";
       document.getElementById("qz-back-term").textContent = "—";
       document.getElementById("qz-meanings").innerHTML = "";
       document.getElementById("qz-collocations").innerHTML = "";
@@ -760,14 +1127,12 @@
     document.getElementById("qz-box-info").textContent = `SRS ${rec.box || 0}/5`;
     document.getElementById("qz-next-due").textContent = formatDueLabel(rec);
 
-    // Stars
     ["qz-star-front", "qz-star-back"].forEach((sid) => {
       const sb = document.getElementById(sid);
       sb.textContent = rec.star ? "★" : "☆";
       sb.classList.toggle("starred", !!rec.star);
     });
 
-    // Back face content
     document.getElementById("qz-back-term").textContent = it.term;
     document.getElementById("qz-back-pos").textContent = it.pos;
 
@@ -784,7 +1149,6 @@
     colBox.classList.toggle("hidden", !state.settings.showDetails);
     exBox.classList.toggle("hidden", !state.settings.showDetails);
 
-    // Inline reveal (used when flipMode === 'reveal')
     document.getElementById("qz-inline-reveal").innerHTML =
       `<div class="fc-meanings" style="text-align:left;">${meaningsHtml}</div>` +
       (state.settings.showDetails
@@ -792,7 +1156,7 @@
         : "");
 
     if (shouldSpeak && state.settings.autoSpeak) {
-      speakTerm(it.term);
+      speakTerm(it.term, it.id);
     }
   }
 
@@ -819,7 +1183,7 @@
     if (status === "mastered" && state.ui.unmastered) {
       refreshQuizletDeck(true);
       triggerStepAnim("next");
-      if (state.settings.autoSpeak && qzDeck[qzIndex]) speakTerm(qzDeck[qzIndex].term);
+      if (state.settings.autoSpeak && qzDeck[qzIndex]) speakTerm(qzDeck[qzIndex].term, qzDeck[qzIndex].id);
     } else {
       stepCard("next");
     }
@@ -961,7 +1325,7 @@
         recordDailyActivity();
         saveState();
       }
-      if (state.settings.autoSpeak) speakTerm(scCurrent.term);
+      if (state.settings.autoSpeak) speakTerm(scCurrent.term, scCurrent.id);
       const delay = Number(state.settings.autoNext) || 0;
       if (delay > 0) scAutoTimer = setTimeout(nextContrast, delay);
     } else {
@@ -1051,7 +1415,7 @@
       fb.className = "feedback-banner is-ok";
       fb.innerHTML = `✅ <strong>Чудово!</strong> ${escHtml(clCurrent.term)} <span style="color:var(--text-muted);">(Enter — далі)</span>`;
       playSfx("ok");
-      speakTerm(clCurrent.term);
+      speakTerm(clCurrent.term, clCurrent.id);
       if (state.settings.quizSync) rateWord(clCurrent.id, "mastered", true);
       else {
         recordDailyActivity();
@@ -1071,9 +1435,10 @@
   }
 
   // =========================================================================
-  // Tab 5: Telemetry Dashboard, Heatmap & Topics
+  // Tab 5: Telemetry Dashboard, Heatmap, Profiles & Topics
   // =========================================================================
   function renderStats() {
+    renderProfileBar();
     let mastered = 0,
       learning = 0,
       due = 0,
@@ -1109,19 +1474,18 @@
         <span class="stat-sub">У вивченні: ${learning} · Нових: ${ITEMS.length - mastered - learning}</span>
       </div>
       <div class="stat-card glass-plaque sheen-surface">
-        <span class="stat-label">Обрані закладки ⭐</span>
+        <span class="stat-label">Обрані закладки ★</span>
         <span class="stat-value" style="color:var(--accent);">${starred}</span>
-        <span class="stat-sub">Сьогодні повторень: ${state.daily[todayKey()] || 0} / ${state.settings.dailyGoal}</span>
+        <span class="stat-sub">Сьогодні: ${state.daily[todayKey()] || 0} / ${state.settings.dailyGoal}</span>
       </div>
       <div class="stat-card glass-plaque sheen-surface">
         <span class="stat-label">Точність тестів</span>
         <span class="stat-value" style="color:var(--success);">${scAsked ? scAcc + "%" : "—"}</span>
-        <span class="stat-sub">Рекорд серії Контраст: 🔥 ${state.stats.scBestStreak || 0}</span>
+        <span class="stat-sub">Рекорд Контрасту: ${state.stats.scBestStreak || 0}</span>
       </div>`;
 
-    // 14-day heatmap
     const streak = computeStreak();
-    document.getElementById("stats-streak-pill").textContent = `Серія: 🔥 ${streak} дн.`;
+    document.getElementById("stats-streak-pill").textContent = `Серія: ${streak} дн.`;
     const goal = Math.max(1, Number(state.settings.dailyGoal) || 20);
     const heatHtml = [];
     for (let d = -13; d <= 0; d++) {
@@ -1135,7 +1499,6 @@
     }
     document.getElementById("activity-heatmap").innerHTML = heatHtml.join("");
 
-    // Topics list
     const q = (document.getElementById("topic-stats-filter").value || "").trim().toLowerCase();
     const rowsHtml = Object.entries(topicMap)
       .filter(([name, info]) => !q || name.toLowerCase().includes(q) || info.mod.includes(q))
@@ -1204,8 +1567,32 @@
     onFilterChange(false);
   }
 
+  function restoreUIFromState() {
+    document.querySelectorAll(".mod-btn").forEach((b) => b.classList.toggle("active", b.dataset.mod === state.ui.module));
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.ui.tab));
+    document.getElementById("filters-panel").classList.toggle("collapsed", !state.ui.filtersOpen);
+    document.getElementById("btn-toggle-filters").classList.toggle("active", !!state.ui.filtersOpen);
+    document.getElementById("qz-unmastered").checked = !!state.ui.unmastered;
+    document.getElementById("grid-sort").value = state.ui.gridSort || "default";
+
+    populateFilterOptions();
+    document.getElementById("f-tier").value = state.ui.filters.tier || "all";
+    document.getElementById("f-pos").value = state.ui.filters.pos || "all";
+    document.getElementById("f-status").value = state.ui.filters.status || "all";
+    document.getElementById("f-search").value = state.ui.filters.search || "";
+    document.getElementById("f-search-clear").classList.toggle("hidden", !state.ui.filters.search);
+
+    ["quizlet", "grid", "contrast", "cloze", "data"].forEach((t) => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== state.ui.tab);
+    });
+    document.getElementById("filters-panel").classList.toggle("hidden", state.ui.tab === "data");
+
+    updateTelemetry();
+    onFilterChange(false);
+  }
+
   // =========================================================================
-  // Pointer Specular Sheen (rAF-throttled, desktop pointers only)
+  // Pointer Specular Sheen & Touch Swipe Gestures
   // =========================================================================
   let sheenRaf = null;
   document.addEventListener(
@@ -1225,9 +1612,6 @@
     { passive: true }
   );
 
-  // =========================================================================
-  // Touch Swipe Support on Flashcard Stage
-  // =========================================================================
   function initSwipeGestures() {
     const stage = document.getElementById("qz-stage");
     let startX = 0,
@@ -1256,20 +1640,39 @@
   }
 
   // =========================================================================
+  // Apply Voice Preset Helper (Syncs quick select, settings select, pitch & rate)
+  // =========================================================================
+  function selectVoicePreset(presetKey, previewSpeak = false) {
+    const p = VOICE_PRESETS[presetKey] || VOICE_PRESETS.neutral;
+    state.settings.voicePreset = presetKey;
+    if (presetKey !== "random_mix") {
+      state.settings.pitch = p.pitch;
+      state.settings.rate = p.rate;
+    }
+    // When user explicitly picks a vocal character, switch auto-voice to respect gender
+    if (presetKey !== "neutral") {
+      state.settings.voice = "auto";
+    }
+    applySettingsToDOM();
+    syncSettingsControls();
+    saveState();
+    if (previewSpeak) {
+      const sample = qzDeck[qzIndex]?.term || "clinical reasoning";
+      speakTerm(sample, qzDeck[qzIndex]?.id || null);
+    }
+  }
+
+  // =========================================================================
   // Bind Events
   // =========================================================================
   function bindEvents() {
-    // Module rail
     document.querySelectorAll(".mod-btn").forEach((b) => {
       b.addEventListener("click", () => switchModule(b.dataset.mod));
     });
-
-    // Navigation dock
     document.querySelectorAll(".tab-btn").forEach((b) => {
       b.addEventListener("click", () => switchTab(b.dataset.tab));
     });
 
-    // Header quick actions
     document.getElementById("btn-toggle-ambient").addEventListener("click", () => {
       state.settings.ambient = !state.settings.ambient;
       applySettingsToDOM();
@@ -1294,14 +1697,13 @@
     });
 
     // Filters
-    const filterMap = [
+    [
       ["f-level", "level"],
       ["f-topic", "topic"],
       ["f-tier", "tier"],
       ["f-pos", "pos"],
       ["f-status", "status"],
-    ];
-    filterMap.forEach(([id, key]) => {
+    ].forEach(([id, key]) => {
       document.getElementById(id).addEventListener("change", (e) => {
         state.ui.filters[key] = e.target.value;
         onFilterChange();
@@ -1322,7 +1724,7 @@
       onFilterChange();
     });
 
-    // Flashcards controls
+    // Flashcards
     document.getElementById("qz-rotator").addEventListener("click", (e) => {
       if (e.target.closest("button")) return;
       flipCard();
@@ -1344,12 +1746,15 @@
       saveState();
       refreshQuizletDeck();
     });
+    document.getElementById("qz-voice-preset").addEventListener("change", (e) => {
+      selectVoicePreset(e.target.value, true);
+    });
     document.getElementById("qz-speak").addEventListener("click", () => {
-      if (qzDeck[qzIndex]) speakTerm(qzDeck[qzIndex].term);
+      if (qzDeck[qzIndex]) speakTerm(qzDeck[qzIndex].term, qzDeck[qzIndex].id);
     });
     document.getElementById("qz-speak-back").addEventListener("click", (e) => {
       e.stopPropagation();
-      if (qzDeck[qzIndex]) speakTerm(qzDeck[qzIndex].term);
+      if (qzDeck[qzIndex]) speakTerm(qzDeck[qzIndex].term, qzDeck[qzIndex].id);
     });
     ["qz-star-front", "qz-star-back"].forEach((sid) => {
       document.getElementById(sid).addEventListener("click", (e) => {
@@ -1357,11 +1762,11 @@
         if (!qzDeck[qzIndex]) return;
         const starred = toggleStar(qzDeck[qzIndex].id);
         renderQuizletCard();
-        showToast(starred ? "⭐ Додано в обрані" : "Знято з обраних");
+        showToast(starred ? "★ Додано в обрані" : "Знято з обраних");
       });
     });
 
-    // Grid delegation
+    // Grid
     document.getElementById("grid-sort").addEventListener("change", (e) => {
       state.ui.gridSort = e.target.value;
       saveState();
@@ -1374,7 +1779,7 @@
       const act = btn.dataset.act;
       const it = ITEM_BY_ID.get(id);
       if (!it) return;
-      if (act === "speak") speakTerm(it.term);
+      if (act === "speak") speakTerm(it.term, it.id);
       else if (act === "star") {
         toggleStar(id);
         renderGrid();
@@ -1389,7 +1794,7 @@
       renderGrid();
     });
 
-    // Contrast controls
+    // Contrast
     document.getElementById("sc-options").addEventListener("click", (e) => {
       const btn = e.target.closest(".opt-btn");
       if (btn) answerContrast(btn);
@@ -1401,7 +1806,7 @@
       e.currentTarget.classList.add("hidden");
     });
 
-    // Cloze controls
+    // Cloze
     document.getElementById("cl-form").addEventListener("submit", (e) => {
       e.preventDefault();
       checkCloze();
@@ -1421,10 +1826,25 @@
       const fb = document.getElementById("cl-feedback");
       fb.className = "feedback-banner";
       fb.innerHTML = `👁 Відповідь: <strong>${escHtml(clCurrent.term)}</strong>`;
-      speakTerm(clCurrent.term);
+      speakTerm(clCurrent.term, clCurrent.id);
     });
 
-    // Data & Stats tab controls
+    // Multi-Profiles
+    document.getElementById("profile-pills").addEventListener("click", (e) => {
+      const btn = e.target.closest(".profile-pill");
+      if (btn) switchProfile(btn.dataset.profile);
+    });
+    document.getElementById("btn-new-profile").addEventListener("click", () => {
+      const name = prompt("Введи ім'я нового профілю (напр. «Друг» або «Олег»):");
+      if (!name || !name.trim()) return;
+      const clean = name.trim().slice(0, 24);
+      const pid = "p_" + Date.now().toString(36);
+      profiles.push({ id: pid, name: clean });
+      saveProfilesIndex();
+      switchProfile(pid);
+    });
+
+    // Data & Stats
     document.getElementById("topic-stats-filter").addEventListener("input", renderStats);
     document.getElementById("topics-stats").addEventListener("click", (e) => {
       const row = e.target.closest(".topic-row");
@@ -1440,7 +1860,6 @@
       switchTab("quizlet");
     });
 
-    // Fixed DB export (2310 structured terms)
     document.getElementById("export-json-btn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(ITEMS, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1452,7 +1871,6 @@
       showToast("Базу 2310 слів експортовано");
     });
 
-    // Backup Progress Export
     document.getElementById("btn-export-backup").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1464,7 +1882,6 @@
       showToast("Бекап прогресу та налаштувань збережено");
     });
 
-    // Backup Progress Import
     const importInput = document.getElementById("import-file-input");
     document.getElementById("btn-import-backup").addEventListener("click", () => importInput.click());
     importInput.addEventListener("change", async (e) => {
@@ -1474,13 +1891,8 @@
         const text = await file.text();
         const parsed = JSON.parse(text);
         if (parsed.version === 4 && parsed.progress) {
-          state = {
-            ...createEmptyState(),
-            ...parsed,
-            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) },
-          };
+          state = hydrateState(parsed);
         } else if (typeof parsed === "object" && !Array.isArray(parsed)) {
-          // Support legacy simple status map import
           const now = Date.now();
           for (const [id, st] of Object.entries(parsed)) {
             if (ITEM_BY_ID.has(id) && (st === "mastered" || st === "learning")) {
@@ -1501,26 +1913,41 @@
       importInput.value = "";
     });
 
-    // Sync Code Copy / Paste
-    document.getElementById("btn-copy-sync").addEventListener("click", async () => {
+    // Shareable Recovery URL (#sync=LC4:...)
+    document.getElementById("btn-copy-sync-url").addEventListener("click", async () => {
+      const code = encodeSyncCode();
+      const base = window.location.origin + window.location.pathname;
+      const fullUrl = `${base}#sync=${encodeURIComponent(code)}`;
       try {
-        const code = encodeSyncCode();
-        await navigator.clipboard.writeText(code);
-        showToast("🔗 Код синхронізації скопійовано в буфер!");
+        await navigator.clipboard.writeText(fullUrl);
+        showToast("🔗 Посилання-бекап скопійовано! Збережи його в Telegram (Saved Messages)");
       } catch (_) {
-        const code = encodeSyncCode();
-        document.getElementById("sync-code-input").value = code;
+        document.getElementById("sync-code-input").value = fullUrl;
         document.getElementById("sync-dialog").showModal();
-        showToast("Скопіюй код із поля вручну");
       }
     });
+
+    document.getElementById("btn-copy-sync").addEventListener("click", async () => {
+      const code = encodeSyncCode();
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast("📋 Код синхронізації скопійовано в буфер!");
+      } catch (_) {
+        document.getElementById("sync-code-input").value = code;
+        document.getElementById("sync-dialog").showModal();
+      }
+    });
+
     document.getElementById("btn-paste-sync").addEventListener("click", () => {
       document.getElementById("sync-code-input").value = "";
       document.getElementById("sync-dialog").showModal();
     });
+
     document.getElementById("btn-apply-sync").addEventListener("click", () => {
       try {
-        applySyncCode(document.getElementById("sync-code-input").value);
+        let raw = document.getElementById("sync-code-input").value.trim();
+        if (raw.includes("#sync=")) raw = decodeURIComponent(raw.split("#sync=")[1]);
+        applySyncCode(raw);
         closeTopLayer(document.getElementById("sync-dialog"));
         showToast("✅ Синхронізацію виконано!");
       } catch (err) {
@@ -1528,7 +1955,7 @@
       }
     });
 
-    // Reset Progress Dialog
+    // Reset Dialog
     document.getElementById("reset-progress-btn").addEventListener("click", () => {
       document.getElementById("confirm-dialog").showModal();
     });
@@ -1583,6 +2010,7 @@
     bindRange("set-blur", "val-blur", "blur", (v) => `${v}px`);
     bindRange("set-alpha", "val-alpha", "alpha", (v) => `${v}%`);
     bindRange("set-font-scale", "val-font-scale", "fontScale", (v) => `${v}%`);
+    bindRange("set-pitch", "val-pitch", "pitch", (v) => (v / 100).toFixed(2));
     bindRange("set-rate", "val-rate", "rate", (v) => `${(v / 100).toFixed(2)}x`);
 
     const bindToggle = (id, key, onChange) => {
@@ -1619,6 +2047,13 @@
       state.settings.autoNext = Number(e.target.value);
       saveState();
     });
+    document.getElementById("set-speech-engine").addEventListener("change", (e) => {
+      state.settings.speechEngine = e.target.value;
+      saveState();
+    });
+    document.getElementById("set-voice-preset").addEventListener("change", (e) => {
+      selectVoicePreset(e.target.value, false);
+    });
     document.getElementById("set-voice").addEventListener("change", (e) => {
       state.settings.voice = e.target.value;
       saveState();
@@ -1626,6 +2061,24 @@
     document.getElementById("btn-test-voice").addEventListener("click", () => {
       speakTerm("differential diagnosis and clinical reasoning");
     });
+
+    // Load local custom cloned-voice audio pack (MP3/OGG/WAV files)
+    const audioInput = document.getElementById("custom-audio-input");
+    document.getElementById("btn-load-audio-pack").addEventListener("click", () => audioInput.click());
+    audioInput.addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      for (const f of files) {
+        const stem = f.name.replace(/\.[^.]+$/, "").toLowerCase();
+        customAudioMap.set(stem, URL.createObjectURL(f));
+      }
+      state.settings.speechEngine = "custom";
+      syncSettingsControls();
+      saveState();
+      document.getElementById("custom-pack-status").textContent = `Підключено ${customAudioMap.size} кастомних аудіо-файлів ✓`;
+      showToast(`🎙️ Завантажено ${files.length} файлів кастомного голосу!`);
+    });
+
     document.getElementById("btn-reset-settings").addEventListener("click", () => {
       state.settings = { ...DEFAULT_SETTINGS };
       applySettingsToDOM();
@@ -1635,18 +2088,26 @@
       showToast("Налаштування скинуто до стандартних");
     });
 
-    // Global Keyboard Shortcuts
+    // =======================================================================
+    // LAYOUT-INDEPENDENT GLOBAL KEYBOARD SHORTCUTS (EN / UA / RU via e.code!)
+    // =======================================================================
     document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.querySelector("dialog[open]")) return;
       const tag = document.activeElement?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
 
-      if (e.key === "?") {
+      const code = e.code;
+
+      // Help dialog: '?' on EN/UA/RU (Shift+Slash on EN, Shift+Digit7 on RU/UA)
+      if (e.key === "?" || (code === "Slash" && e.shiftKey) || (code === "Digit7" && e.shiftKey)) {
         e.preventDefault();
         document.getElementById("shortcuts-dialog").showModal();
         return;
       }
-      if (e.key === ",") {
+
+      // Settings dialog: physical Comma key (',' on EN, 'Б' on RU/UA)
+      if (code === "Comma") {
         e.preventDefault();
         syncSettingsControls();
         document.getElementById("settings-dialog").showModal();
@@ -1654,30 +2115,48 @@
       }
 
       if (state.ui.tab === "quizlet" && qzDeck.length) {
-        if (e.code === "Space") {
+        if (code === "Space") {
           e.preventDefault();
           flipCard();
-        } else if (e.key === "1") {
+        } else if (code === "Digit1" || code === "Numpad1") {
+          e.preventDefault();
           markCurrentCard("learning");
-        } else if (e.key === "2") {
+        } else if (code === "Digit2" || code === "Numpad2") {
+          e.preventDefault();
           markCurrentCard("mastered");
-        } else if (e.code === "ArrowRight") {
+        } else if (code === "ArrowRight") {
+          e.preventDefault();
           stepCard("next");
-        } else if (e.code === "ArrowLeft") {
+        } else if (code === "ArrowLeft") {
+          e.preventDefault();
           stepCard("prev");
-        } else if (e.key.toLowerCase() === "s") {
-          speakTerm(qzDeck[qzIndex].term);
-        } else if (e.key.toLowerCase() === "f") {
+        } else if (code === "KeyS") {
+          e.preventDefault();
+          speakTerm(qzDeck[qzIndex].term, qzDeck[qzIndex].id);
+        } else if (code === "KeyF") {
+          e.preventDefault();
           const starred = toggleStar(qzDeck[qzIndex].id);
           renderQuizletCard();
-          showToast(starred ? "⭐ Додано в обрані" : "Знято з обраних");
+          showToast(starred ? "★ Додано в обрані" : "Знято з обраних");
         }
       } else if (state.ui.tab === "contrast") {
-        if (["1", "2", "3", "4"].includes(e.key)) {
-          const btn = document.querySelector(`#sc-options .opt-btn[data-idx="${Number(e.key) - 1}"]`);
-          if (btn && !btn.disabled) answerContrast(btn);
-        } else if (e.key === "Enter" || e.code === "ArrowRight") {
-          if (scAnswered) nextContrast();
+        const digitMap = {
+          Digit1: 0, Numpad1: 0,
+          Digit2: 1, Numpad2: 1,
+          Digit3: 2, Numpad3: 2,
+          Digit4: 3, Numpad4: 3,
+        };
+        if (code in digitMap) {
+          const btn = document.querySelector(`#sc-options .opt-btn[data-idx="${digitMap[code]}"]`);
+          if (btn && !btn.disabled) {
+            e.preventDefault();
+            answerContrast(btn);
+          }
+        } else if (code === "Enter" || code === "NumpadEnter" || code === "ArrowRight") {
+          if (scAnswered) {
+            e.preventDefault();
+            nextContrast();
+          }
         }
       }
     });
@@ -1688,7 +2167,7 @@
   }
 
   // =========================================================================
-  // Bootstrap & Restore Saved UI State
+  // Bootstrap
   // =========================================================================
   function init() {
     initDialogs();
@@ -1696,30 +2175,10 @@
     applySettingsToDOM();
     syncSettingsControls();
     bindEvents();
-
-    // Restore UI module, tab, filters
-    document.querySelectorAll(".mod-btn").forEach((b) => b.classList.toggle("active", b.dataset.mod === state.ui.module));
-    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === state.ui.tab));
-    document.getElementById("filters-panel").classList.toggle("collapsed", !state.ui.filtersOpen);
-    document.getElementById("btn-toggle-filters").classList.toggle("active", !!state.ui.filtersOpen);
-    document.getElementById("qz-unmastered").checked = !!state.ui.unmastered;
-    document.getElementById("grid-sort").value = state.ui.gridSort || "default";
-
-    populateFilterOptions();
-    document.getElementById("f-tier").value = state.ui.filters.tier || "all";
-    document.getElementById("f-pos").value = state.ui.filters.pos || "all";
-    document.getElementById("f-status").value = state.ui.filters.status || "all";
-    document.getElementById("f-search").value = state.ui.filters.search || "";
-    document.getElementById("f-search-clear").classList.toggle("hidden", !state.ui.filters.search);
-
-    ["quizlet", "grid", "contrast", "cloze", "data"].forEach((t) => {
-      document.getElementById("tab-" + t).classList.toggle("hidden", t !== state.ui.tab);
-    });
-    document.getElementById("filters-panel").classList.toggle("hidden", state.ui.tab === "data");
-
-    updateTelemetry();
-    onFilterChange(false);
+    restoreUIFromState();
     populateVoices();
+    checkUrlSyncHash();
+    initStorageDurability();
   }
 
   init();

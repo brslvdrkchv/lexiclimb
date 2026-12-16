@@ -79,7 +79,7 @@
           <!-- Fine Settings -->
           <button type="button" class="icon-btn" id="btn-open-settings" title="Тонкі налаштування скла, SRS та озвучки">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            <span>Налаштування</span>
+            <span class="btn-label-desktop">Налаштування</span>
           </button>
         </div>
       </div>
@@ -100,23 +100,23 @@
     <nav class="nav-dock glass-plaque" aria-label="Режими навчання">
       <button type="button" class="tab-btn active" data-tab="quizlet">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-        <span>Картки</span>
+        <span class="tab-full">Картки</span><span class="tab-short">Картки</span>
       </button>
       <button type="button" class="tab-btn" data-tab="grid">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
-        <span>Сітка та кластери</span>
+        <span class="tab-full">Сітка та кластери</span><span class="tab-short">Сітка</span>
       </button>
       <button type="button" class="tab-btn" data-tab="contrast">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="5"></line></svg>
-        <span>Контраст синонімів</span>
+        <span class="tab-full">Контраст синонімів</span><span class="tab-short">Контраст</span>
       </button>
       <button type="button" class="tab-btn" data-tab="cloze">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path></svg>
-        <span>Cloze</span>
+        <span class="tab-full">Cloze</span><span class="tab-short">Cloze</span>
       </button>
       <button type="button" class="tab-btn" data-tab="data">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-        <span>Прогрес і База</span>
+        <span class="tab-full">Прогрес і База</span><span class="tab-short">База</span>
       </button>
     </nav>
 
@@ -165,12 +165,21 @@
           <div class="deck-actions">
             <label class="glass-check">
               <input type="checkbox" id="qz-unmastered" />
-              <span>Лише невивчені</span>
+              <span>Невивчені</span>
             </label>
             <button type="button" class="btn btn-sm" id="qz-shuffle" title="Перемішати колоду">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
-              <span>Перемішати</span>
+              <span class="btn-label-desktop">Перемішати</span>
             </button>
+            <select class="voice-quick-select" id="qz-voice-preset" title="Швидкий вибір характеру голосу" aria-label="Характер голосу">
+              <option value="neutral">Стандартний</option>
+              <option value="warm_f">Жіночий теплий</option>
+              <option value="crisp_f">Жіночий чіткий</option>
+              <option value="warm_m">Чоловічий теплий</option>
+              <option value="deep_m">Чоловічий грубий</option>
+              <option value="clinical">Клінічний (пов.)</option>
+              <option value="random_mix">Мікс голосів 🎲</option>
+            </select>
             <button type="button" class="btn btn-sm" id="qz-speak" title="Озвучити термін (S)">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
               <span id="qz-accent-lbl">UK</span> <span class="kbd">S</span>
@@ -343,18 +352,32 @@
         <div class="heatmap-row" id="activity-heatmap"></div>
       </div>
 
-      <!-- Backup, Sync & Database Tools -->
+      <!-- Backup, Sync, Profiles & Database Tools -->
       <div class="data-section glass-plaque">
-        <h3>💾 Збереження прогресу, синхронізація та база (<span id="st-total-cnt">2310</span> одиниць)</h3>
-        <p style="margin:0 0 12px;font-size:0.82rem;color:var(--text-secondary);">
-          Увесь прогрес, SRS-інтервали, обрані слова, рекорди та налаштування автоматично зберігаються локально в браузері. Для переносу на інший пристрій (телефон ↔ ПК) використовуй JSON-бекап або код синхронізації.
-        </p>
+        <h3>💾 Збереження прогресу, профілі та база (<span id="st-total-cnt">2310</span> одиниць)</h3>
+
+        <div class="storage-safety-banner">
+          <div>
+            <strong>🛡️ Подвійний захист прогресу (LocalStorage + IndexedDB)</strong><br />
+            <span id="storage-status-desc">Дані кожного користувача повністю ізольовані у його власному браузері й ніколи не перетинаються з іншими.</span>
+          </div>
+          <span class="pill pill-success" id="storage-persist-pill">Збережено ✓</span>
+        </div>
+
+        <!-- Multi-profile bar for shared devices -->
+        <div class="profile-bar" id="profile-bar">
+          <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);">Профілі на пристрої:</span>
+          <div id="profile-pills" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <button type="button" class="btn btn-sm" id="btn-new-profile">+ Новий профіль</button>
+        </div>
+
         <div class="sync-toolbar">
           <button type="button" class="btn btn-primary" id="btn-export-backup">⬇️ Бекап прогресу (JSON)</button>
           <button type="button" class="btn" id="btn-import-backup">⬆️ Відновити з JSON</button>
           <input type="file" id="import-file-input" accept="application/json,.json" class="hidden" />
-          <button type="button" class="btn btn-success" id="btn-copy-sync">🔗 Скопіювати код синхронізації</button>
-          <button type="button" class="btn" id="btn-paste-sync">📥 Вставити код синхронізації</button>
+          <button type="button" class="btn btn-success" id="btn-copy-sync-url">🔗 Посилання-бекап (URL)</button>
+          <button type="button" class="btn" id="btn-copy-sync">📋 Код синхронізації</button>
+          <button type="button" class="btn" id="btn-paste-sync">📥 Вставити код</button>
           <button type="button" class="btn" id="export-json-btn">📦 Експорт бази 2310 слів</button>
           <button type="button" class="btn btn-danger" id="reset-progress-btn">🗑 Скинути прогрес</button>
         </div>
@@ -545,9 +568,38 @@
         </div>
       </div>
 
-      <!-- Group 3: Speech Synthesis & UI Audio -->
+      <!-- Group 3: Multi-Engine Speech Synthesis & Voices -->
       <div class="settings-group">
-        <div class="settings-group-title">03 · Озвучка та мікрозвуки</div>
+        <div class="settings-group-title">03 · Способи озвучки, голоси та тембри</div>
+
+        <div class="setting-row">
+          <div class="setting-meta">
+            <span class="setting-name">Спосіб озвучки (Движок)</span>
+            <span class="setting-desc">Студійний словниковий MP3, системний синтез або кастомний аудіо-пак</span>
+          </div>
+          <select class="glass-select" id="set-speech-engine" style="width:225px;height:34px;">
+            <option value="hybrid">Гібрид (Студійний MP3 → Синтез)</option>
+            <option value="dictionary">Словникова студійна (Online HD)</option>
+            <option value="tts">Системний синтез (Офлайн, всі тембри)</option>
+            <option value="custom">Кастомний голос (audio/custom/ або папка)</option>
+          </select>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-meta">
+            <span class="setting-name">Характер і тембр голосу</span>
+            <span class="setting-desc">Чоловічі, жіночі, теплі, грубі, клінічні та випадковий мікс</span>
+          </div>
+          <select class="glass-select" id="set-voice-preset" style="width:225px;height:34px;">
+            <option value="neutral">🎙️ Стандартний (Нейтральний)</option>
+            <option value="warm_f">👩 Жіночий теплий (Warm Female)</option>
+            <option value="crisp_f">👩 Жіночий чіткий (Academic UK/US)</option>
+            <option value="warm_m">👨 Чоловічий теплий (Calm Male)</option>
+            <option value="deep_m">🧔 Чоловічий грубий / низький (Deep)</option>
+            <option value="clinical">🩺 Клінічний диктор (Повільно й чітко)</option>
+            <option value="random_mix">🎲 Випадковий голос щоразу (Мікс)</option>
+          </select>
+        </div>
 
         <div class="setting-row">
           <div class="setting-meta">
@@ -563,23 +615,45 @@
 
         <div class="setting-row">
           <div class="setting-meta">
-            <span class="setting-name">Системний голос браузера</span>
-            <span class="setting-desc">Автопідбір або конкретний голос ОС</span>
+            <span class="setting-name">Системний голос браузера / ОС</span>
+            <span class="setting-desc">Автопідбір за характером або конкретний голос (згруповано за статтю)</span>
           </div>
-          <select class="glass-select" id="set-voice" style="width:210px;height:34px;">
-            <option value="auto">Автопідбір за акцентом</option>
+          <select class="glass-select" id="set-voice" style="width:225px;height:34px;">
+            <option value="auto">Автопідбір за характером і акцентом</option>
           </select>
         </div>
 
         <div class="setting-row">
           <div class="setting-meta">
-            <span class="setting-name">Швидкість мовлення</span>
-            <span class="setting-desc">Від повільного (0.70x) до швидкого (1.30x)</span>
+            <span class="setting-name">Тон голосу (Pitch)</span>
+            <span class="setting-desc">Від грубого низького (0.65) до високого м'якого (1.35)</span>
           </div>
           <div class="setting-control">
-            <input type="range" id="set-rate" min="70" max="130" step="5" />
+            <input type="range" id="set-pitch" min="65" max="135" step="5" />
+            <span class="setting-val" id="val-pitch">1.00</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-meta">
+            <span class="setting-name">Швидкість мовлення</span>
+            <span class="setting-desc">Від повільного (0.65x) до швидкого (1.35x)</span>
+          </div>
+          <div class="setting-control">
+            <input type="range" id="set-rate" min="65" max="135" step="5" />
             <span class="setting-val" id="val-rate">0.95x</span>
             <button type="button" class="btn btn-sm" id="btn-test-voice">🔊 Тест</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-meta">
+            <span class="setting-name">Локальна папка кастомного голосу (MP3/OGG)</span>
+            <span class="setting-desc" id="custom-pack-status">Підтримує файли lc_0.mp3 або word.mp3 (клонований голос)</span>
+          </div>
+          <div class="setting-control">
+            <button type="button" class="btn btn-sm" id="btn-load-audio-pack">📂 Обрати аудіо-файли</button>
+            <input type="file" id="custom-audio-input" accept="audio/*" multiple class="hidden" />
           </div>
         </div>
 
@@ -616,16 +690,19 @@
       <button type="button" class="icon-btn" data-close-dialog="shortcuts-dialog" aria-label="Закрити">✕</button>
     </div>
     <div class="dialog-body" style="gap:10px;font-size:0.86rem;">
+      <div style="padding:8px 11px;border-radius:10px;background:rgba(var(--success-rgb),0.10);border:1px solid rgba(var(--success-rgb),0.32);font-size:0.8rem;color:var(--success);font-weight:600;">
+        ✓ Усі гарячі клавіші працюють на БУДЬ-ЯКІЙ розкладці (EN / UA / RU)!
+      </div>
       <div class="setting-row"><span>Перевернути картку</span><span class="kbd">Space</span></div>
       <div class="setting-row"><span>Позначити «Повторити»</span><span class="kbd">1</span></div>
       <div class="setting-row"><span>Позначити «Знаю ✓»</span><span class="kbd">2</span></div>
       <div class="setting-row"><span>Попередня / Наступна картка</span><span><span class="kbd">←</span> <span class="kbd">→</span></span></div>
-      <div class="setting-row"><span>Озвучити поточне слово</span><span class="kbd">S</span></div>
-      <div class="setting-row"><span>Додати / зняти «Обране ⭐»</span><span class="kbd">F</span></div>
+      <div class="setting-row"><span>Озвучити поточне слово</span><span class="kbd">S / І / Ы</span></div>
+      <div class="setting-row"><span>Додати / зняти «Обране ★»</span><span class="kbd">F / А</span></div>
       <div class="setting-row"><span>Вибір відповіді в «Контрасті»</span><span><span class="kbd">1</span> – <span class="kbd">4</span></span></div>
       <div class="setting-row"><span>Наступне питання в тестах</span><span class="kbd">Enter</span></div>
-      <div class="setting-row"><span>Відкрити налаштування</span><span class="kbd">,</span></div>
-      <div style="margin-top:6px;padding:10px 12px;border-radius:10px;background:rgba(var(--accent-rgb),0.10);border:1px solid rgba(var(--accent-rgb),0.28);font-size:0.8rem;color:var(--text-secondary);">
+      <div class="setting-row"><span>Відкрити налаштування</span><span class="kbd">, / Б</span></div>
+      <div style="margin-top:4px;padding:10px 12px;border-radius:10px;background:rgba(var(--accent-rgb),0.10);border:1px solid rgba(var(--accent-rgb),0.28);font-size:0.8rem;color:var(--text-secondary);">
         📱 <strong>На смартфоні:</strong> свайп вліво — наступна картка, свайп вправо — попередня, тап по картці — переворот.
       </div>
     </div>
