@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:35:13Z",
-  "totalItems": 2310,
-  "nextNumericId": 2310,
+  "generatedAt": "2026-12-16T21:50:50Z",
+  "totalItems": 2480,
+  "nextNumericId": 2480,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,9 +88,10 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 550,
-      "chunkCount": 3,
+      "count": 720,
+      "chunkCount": 4,
       "topics": [
+        "Med-Cluster 01: Gross & Clinical Anatomy",
         "Med-1: Clinical Examination, Symptoms & Communication",
         "Med-2: Diagnostics, Laboratory & Imaging",
         "Med-3: General & Hepatopancreatobiliary Surgery",
@@ -109,6 +110,7 @@
         "Med-Textbook-10: Clinical Abbreviations & Medical Roots"
       ],
       "clusters": [
+        "anatomy",
         "clinical_communication",
         "radiology",
         "general_surgery",
@@ -117,7 +119,6 @@
         "academic_medicine",
         "medical_education",
         "forensic_law",
-        "anatomy",
         "internal_medicine",
         "gastroenterology",
         "healthcare_systems",
@@ -126,7 +127,9 @@
         "clinical_abbreviations"
       ],
       "levels": [
-        "B1"
+        "B1",
+        "B2",
+        "C1"
       ]
     }
   },
@@ -373,6 +376,29 @@
         1759
       ],
       "bytes": 55406
+    },
+    {
+      "id": "medical/cluster_anatomy",
+      "module": "medical",
+      "file": "data/medical/cluster_anatomy.json",
+      "legacy": false,
+      "count": 170,
+      "topics": [
+        "Med-Cluster 01: Gross & Clinical Anatomy"
+      ],
+      "clusters": [
+        "anatomy"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2310,
+        2479
+      ],
+      "bytes": 122690
     },
     {
       "id": "medical/legacy_medical_01",
@@ -823,6 +849,16 @@
       "count": 50,
       "levels": {
         "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 01: Gross & Clinical Anatomy",
+      "count": 170,
+      "levels": {
+        "B2": 80,
+        "B1": 42,
+        "C1": 48
       }
     },
     {
