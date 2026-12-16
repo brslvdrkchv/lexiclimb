@@ -4,7 +4,8 @@
 (() => {
   "use strict";
 
-  const { MODS, LVLS, TIERS, POS, T, D } = window.LEXI_DATA;
+  const DL = window.LexiDataLoader;
+  const { MODS, LVLS, TIERS, POS } = DL;
   const PROFILES_INDEX_KEY = "lexiclimb_v4_profiles";
   const ACTIVE_PROFILE_KEY = "lexiclimb_v4_active_profile";
   const DEFAULT_STORAGE_KEY = "lexiclimb_v4_state";
@@ -65,22 +66,9 @@
     "matthew", "joey", "justin", "russell", "geraint", "liam", "connor", "mitchell",
   ];
 
-  // Build normalized items array (2310 terms)
-  const ITEMS = D.map((r, i) => ({
-    id: "lc_" + i,
-    idx: i,
-    mod: MODS[r[0]] || "general",
-    lvl: LVLS[r[1]] || "B1",
-    top: T[r[2]] || "",
-    tier: r[3],
-    posCode: r[4],
-    pos: POS[r[4]] || "noun",
-    term: r[5],
-    meanings: r[6],
-    collocations: r[7],
-    example: r[8],
-  }));
-  const ITEM_BY_ID = new Map(ITEMS.map((x) => [x.id, x]));
+  // Dynamic accessors backed by lazy JSON chunks
+  const getItems = () => DL.getLoadedItems();
+  const getItemById = (id) => DL.getItemById(id);
 
   // Multi-profile registry
   let profiles = loadProfilesIndex();
@@ -316,7 +304,7 @@
           const legacy = JSON.parse(legacyRaw);
           let migrated = 0;
           for (const [id, st] of Object.entries(legacy || {})) {
-            if (!ITEM_BY_ID.has(id)) continue;
+            if (!DL.isValidItemId(id)) continue;
             if (!base.progress[id] && (st === "mastered" || st === "learning")) {
               base.progress[id] = {
                 s: st,
@@ -510,7 +498,7 @@
     const compactProg = [];
     for (const [id, rec] of Object.entries(state.progress)) {
       if (!rec) continue;
-      const idx = Number(id.slice(3));
+      const idx = DL.isValidItemId(id) ? Number(id.slice(3)) : id;
       const sCode = rec.s === "mastered" ? 2 : rec.s === "learning" ? 1 : 0;
       if (sCode === 0 && !rec.star) continue;
       const dueDays = rec.due ? Math.round((rec.due - 1700000000000) / DAY_MS) : 0;
@@ -543,8 +531,8 @@
     const newProg = {};
     for (const row of payload.p) {
       const [idx, sCode, box, dueDays, star] = row;
-      const id = "lc_" + idx;
-      if (!ITEM_BY_ID.has(id)) continue;
+      const id = typeof idx === "number" ? "lc_" + idx : String(idx || "");
+      if (!DL.isValidItemId(id)) continue;
       newProg[id] = {
         s: sCode === 2 ? "mastered" : sCode === 1 ? "learning" : "new",
         box: Number(box) || 0,
@@ -938,12 +926,11 @@
   // Telemetry & Filtering
   // =========================================================================
   function updateTelemetry() {
-    const counts = { all: ITEMS.length, general: 0, roadmap: 0, stylistics: 0, medical: 0 };
+    const counts = DL.getModuleCounts();
     let mastered = 0;
-    ITEMS.forEach((x) => {
-      counts[x.mod]++;
-      if (state.progress[x.id]?.s === "mastered") mastered++;
-    });
+    for (const rec of Object.values(state.progress || {})) {
+      if (rec && rec.s === "mastered") mastered++;
+    }
 
     document.getElementById("cnt-all").textContent = counts.all;
     document.getElementById("cnt-general").textContent = counts.general;
@@ -952,6 +939,11 @@
     document.getElementById("cnt-medical").textContent = counts.medical;
     document.getElementById("global-counter").textContent = `${mastered} / ${counts.all}`;
     document.getElementById("st-total-cnt").textContent = counts.all;
+    const expCnt = document.getElementById("export-total-cnt");
+    if (expCnt) expCnt.textContent = `${counts.all} слів`;
+    if (counts.all > 0) {
+      document.title = `LexiClimb B1→C1 + Medical — ${counts.all} термінів`;
+    }
 
     const C = 56.55;
     const pctMastery = counts.all ? mastered / counts.all : 0;
@@ -967,9 +959,33 @@
 
   function populateFilterOptions() {
     const mod = state.ui.module;
-    const base = mod === "all" ? ITEMS : ITEMS.filter((x) => x.mod === mod);
-    const lvls = [...new Set(base.map((x) => x.lvl))];
-    const tops = [...new Set(base.map((x) => x.top))];
+    const manifest = DL.getManifest();
+    let lvls = [];
+    let tops = [];
+
+    if (manifest && manifest.modules) {
+      if (mod === "all") {
+        const lSet = new Set();
+        for (const m of MODS) {
+          const info = manifest.modules[m];
+          if (!info) continue;
+          (info.levels || []).forEach((l) => lSet.add(l));
+          (info.topics || []).forEach((t) => {
+            if (!tops.includes(t)) tops.push(t);
+          });
+        }
+        lvls = LVLS.filter((l) => lSet.has(l));
+      } else {
+        const info = manifest.modules[mod];
+        lvls = info?.levels ? [...info.levels] : [];
+        tops = info?.topics ? [...info.topics] : [];
+      }
+    } else {
+      const loaded = getItems();
+      const base = mod === "all" ? loaded : loaded.filter((x) => x.mod === mod);
+      lvls = [...new Set(base.map((x) => x.lvl))];
+      tops = [...new Set(base.map((x) => x.top))];
+    }
 
     const fL = document.getElementById("f-level");
     const curL = state.ui.filters.level;
@@ -989,7 +1005,7 @@
   function getFiltered() {
     const f = state.ui.filters;
     const q = (f.search || "").trim().toLowerCase();
-    return ITEMS.filter((x) => {
+    return getItems().filter((x) => {
       if (state.ui.module !== "all" && x.mod !== state.ui.module) return false;
       if (f.level !== "all" && x.lvl !== f.level) return false;
       if (f.topic !== "all" && x.top !== f.topic) return false;
@@ -1008,7 +1024,12 @@
         !(
           x.term.toLowerCase().includes(q) ||
           x.meanings.toLowerCase().includes(q) ||
-          x.collocations.toLowerCase().includes(q)
+          x.collocations.toLowerCase().includes(q) ||
+          (x.definition_en && x.definition_en.toLowerCase().includes(q)) ||
+          (x.lay_equivalent && x.lay_equivalent.toLowerCase().includes(q)) ||
+          (x.cluster && x.cluster.toLowerCase().includes(q)) ||
+          (x.synonyms && x.synonyms.some((s) => s.toLowerCase().includes(q))) ||
+          (x.tags && x.tags.some((t) => t.toLowerCase().includes(q)))
         )
       ) {
         return false;
@@ -1054,7 +1075,15 @@
       qzIndex = 0;
     } else {
       const allowed = new Set(list.map((x) => x.id));
-      qzDeck = qzDeck.filter((x) => allowed.has(x.id));
+      const existing = new Set();
+      qzDeck = qzDeck.filter((x) => {
+        if (!allowed.has(x.id)) return false;
+        existing.add(x.id);
+        return true;
+      });
+      // Append newly streamed items without disrupting the active card
+      const newcomers = list.filter((x) => !existing.has(x.id));
+      if (newcomers.length) qzDeck.push(...newcomers);
       if (qzIndex >= qzDeck.length) qzIndex = 0;
     }
     qzFlipped = false;
@@ -1095,16 +1124,24 @@
     document.getElementById("qz-total").textContent = qzDeck.length;
 
     const fill = document.getElementById("qz-progress-fill");
+    const ipaEl = document.getElementById("qz-ipa");
+    const backIpaEl = document.getElementById("qz-back-ipa");
+    const regEl = document.getElementById("qz-register");
+    const defEl = document.getElementById("qz-def-en");
+    const layEl = document.getElementById("qz-lay");
+    const synEl = document.getElementById("qz-synonyms");
+
     if (!qzDeck.length) {
       document.getElementById("qz-idx").textContent = "0";
-      document.getElementById("qz-term").textContent = "Немає карток за фільтром";
+      document.getElementById("qz-term").textContent = DL.getLoadedCount() === 0 ? "Завантаження словника…" : "Немає карток за фільтром";
       document.getElementById("qz-pos").textContent = "—";
-      document.getElementById("qz-topic").textContent = "Змініть фільтри або вимкніть «Невивчені»";
+      document.getElementById("qz-topic").textContent = DL.getLoadedCount() === 0 ? "Підвантажуємо чанк бази" : "Змініть фільтри або вимкніть «Невивчені»";
       document.getElementById("qz-back-term").textContent = "—";
       document.getElementById("qz-meanings").innerHTML = "";
       document.getElementById("qz-collocations").innerHTML = "";
       document.getElementById("qz-example").innerHTML = "";
       document.getElementById("qz-inline-reveal").innerHTML = "";
+      [ipaEl, backIpaEl, regEl, defEl, layEl, synEl].forEach((el) => el && el.classList.add("hidden"));
       fill.style.width = "0%";
       return;
     }
@@ -1118,12 +1155,26 @@
     document.getElementById("qz-level").textContent = it.lvl;
     document.getElementById("qz-tier").textContent = TIERS[it.tier];
 
+    if (regEl) {
+      const showReg = it.register && it.register !== "neutral";
+      regEl.textContent = it.registerLabel || "";
+      regEl.classList.toggle("hidden", !showReg);
+    }
+
     const badge = document.getElementById("qz-status-badge");
     badge.textContent = { new: "Нове", learning: "Повторюю", mastered: "Засвоєно ✓" }[rec.s];
     badge.className = "pill " + (rec.s === "mastered" ? "pill-success" : rec.s === "learning" ? "pill-warn" : "");
 
     document.getElementById("qz-term").textContent = it.term;
     document.getElementById("qz-pos").textContent = it.pos;
+    if (ipaEl) {
+      ipaEl.textContent = it.ipa || "";
+      ipaEl.classList.toggle("hidden", !it.ipa);
+    }
+    if (backIpaEl) {
+      backIpaEl.textContent = it.ipa || "";
+      backIpaEl.classList.toggle("hidden", !it.ipa);
+    }
     document.getElementById("qz-box-info").textContent = `SRS ${rec.box || 0}/5`;
     document.getElementById("qz-next-due").textContent = formatDueLabel(rec);
 
@@ -1142,15 +1193,40 @@
     const exampleHtml = `<strong>Контекст:</strong> ${exText}`;
 
     document.getElementById("qz-meanings").innerHTML = meaningsHtml;
+
+    if (defEl) {
+      defEl.textContent = it.definition_en || "";
+      defEl.classList.toggle("hidden", !it.definition_en || !state.settings.showDetails);
+    }
+    if (layEl) {
+      layEl.innerHTML = it.lay_equivalent ? `↔ Простими словами: <strong>${escHtml(it.lay_equivalent)}</strong>` : "";
+      layEl.classList.toggle("hidden", !it.lay_equivalent);
+    }
+    if (synEl) {
+      if (it.synonyms && it.synonyms.length && state.settings.showDetails) {
+        synEl.innerHTML =
+          `<span>Синоніми:</span>` +
+          it.synonyms.map((s) => `<span class="syn-chip">${escHtml(s)}</span>`).join("");
+        synEl.classList.remove("hidden");
+      } else {
+        synEl.innerHTML = "";
+        synEl.classList.add("hidden");
+      }
+    }
+
     const colBox = document.getElementById("qz-collocations");
     const exBox = document.getElementById("qz-example");
     colBox.innerHTML = collocHtml;
     exBox.innerHTML = exampleHtml;
-    colBox.classList.toggle("hidden", !state.settings.showDetails);
-    exBox.classList.toggle("hidden", !state.settings.showDetails);
+    colBox.classList.toggle("hidden", !state.settings.showDetails || !it.collocations);
+    exBox.classList.toggle("hidden", !state.settings.showDetails || !it.example);
 
+    const inlineDef = it.definition_en && state.settings.showDetails ? `<div class="fc-def-en" style="text-align:left;">${escHtml(it.definition_en)}</div>` : "";
+    const inlineLay = it.lay_equivalent ? `<div style="text-align:left;"><span class="fc-lay-chip">↔ ${escHtml(it.lay_equivalent)}</span></div>` : "";
     document.getElementById("qz-inline-reveal").innerHTML =
       `<div class="fc-meanings" style="text-align:left;">${meaningsHtml}</div>` +
+      inlineDef +
+      inlineLay +
       (state.settings.showDetails
         ? `<div class="fc-detail-box" style="text-align:left;">${collocHtml}</div><div class="fc-detail-box" style="text-align:left;">${exampleHtml}</div>`
         : "");
@@ -1203,7 +1279,8 @@
       list = [...list].sort((a, b) => (getRec(b.id).star ? 1 : 0) - (getRec(a.id).star ? 1 : 0));
     }
 
-    document.getElementById("grid-info").textContent = `Знайдено одиниць: ${list.length}`;
+    const totalScope = DL.isFullyLoaded() ? "" : ` (завантажено ${DL.getLoadedCount()} / ${DL.getTotalCount()})`;
+    document.getElementById("grid-info").textContent = `Знайдено одиниць: ${list.length}${totalScope}`;
     const sl = list.slice(0, gridLimit);
     const container = document.getElementById("cards-grid");
 
@@ -1218,12 +1295,15 @@
         const rec = getRec(it.id);
         const stBadge = { new: "Нове", learning: "Вивчаю", mastered: "Засвоєно ✓" }[rec.s];
         const stCls = rec.s === "mastered" ? "pill-success" : rec.s === "learning" ? "pill-warn" : "";
+        const ipaHtml = it.ipa ? `<div class="wc-ipa">${escHtml(it.ipa)}</div>` : "";
+        const layHtml = it.lay_equivalent ? `<div class="wc-lay">↔ ${escHtml(it.lay_equivalent)}</div>` : "";
         return `
           <article class="word-card glass-plaque sheen-surface" data-id="${it.id}" data-status="${rec.s}">
             <div>
               <div class="wc-head">
                 <div>
                   <div class="wc-term">${escHtml(it.term)}</div>
+                  ${ipaHtml}
                   <div class="wc-sub">${escHtml(it.top)} · ${it.lvl} · ${it.pos}</div>
                 </div>
                 <div style="display:flex;gap:5px;">
@@ -1232,6 +1312,7 @@
                 </div>
               </div>
               <div class="wc-meanings" style="margin-top:8px;">${escHtml(it.meanings)}</div>
+              ${layHtml}
               <div class="wc-colloc" style="margin-top:8px;">${escHtml(it.collocations)}</div>
             </div>
             <div class="wc-foot">
@@ -1439,39 +1520,50 @@
   // =========================================================================
   function renderStats() {
     renderProfileBar();
+    const totalCount = DL.getTotalCount();
     let mastered = 0,
       learning = 0,
       due = 0,
       starred = 0;
-    const topicMap = {};
-    ITEMS.forEach((x) => {
-      const r = getRec(x.id);
+
+    for (const r of Object.values(state.progress || {})) {
+      if (!r) continue;
       if (r.s === "mastered") mastered++;
       else if (r.s === "learning") learning++;
       if (isDue(r)) due++;
       if (r.star) starred++;
+    }
 
+    const topicMap = {};
+    const manifest = DL.getManifest();
+    if (manifest && Array.isArray(manifest.topicsIndex)) {
+      for (const ti of manifest.topicsIndex) {
+        topicMap[ti.topic] = { total: ti.count, mastered: 0, learning: 0, mod: ti.module };
+      }
+    }
+    getItems().forEach((x) => {
+      const r = getRec(x.id);
       if (!topicMap[x.top]) topicMap[x.top] = { total: 0, mastered: 0, learning: 0, mod: x.mod };
-      topicMap[x.top].total++;
+      if (!manifest) topicMap[x.top].total++;
       if (r.s === "mastered") topicMap[x.top].mastered++;
       if (r.s === "learning") topicMap[x.top].learning++;
     });
 
-    const pct = ITEMS.length ? ((mastered / ITEMS.length) * 100).toFixed(1) : "0.0";
+    const pct = totalCount ? ((mastered / totalCount) * 100).toFixed(1) : "0.0";
     const scAsked = state.stats.scTotalAsked || 0;
     const scAcc = scAsked ? Math.round(((state.stats.scTotalRight || 0) / scAsked) * 100) : 0;
 
     document.getElementById("stats-kpi-grid").innerHTML = `
       <div class="stat-card glass-plaque sheen-surface">
         <span class="stat-label">Засвоєно термінів</span>
-        <span class="stat-value">${mastered} <span style="font-size:0.9rem;color:var(--text-muted);">/ ${ITEMS.length}</span></span>
+        <span class="stat-value">${mastered} <span style="font-size:0.9rem;color:var(--text-muted);">/ ${totalCount}</span></span>
         <div class="progress-bar"><span style="width:${pct}%"></span></div>
         <span class="stat-sub">${pct}% повної бази</span>
       </div>
       <div class="stat-card glass-plaque sheen-surface">
         <span class="stat-label">На повторення (SRS)</span>
         <span class="stat-value" style="color:var(--warn);">${due}</span>
-        <span class="stat-sub">У вивченні: ${learning} · Нових: ${ITEMS.length - mastered - learning}</span>
+        <span class="stat-sub">У вивченні: ${learning} · Нових: ${Math.max(0, totalCount - mastered - learning)}</span>
       </div>
       <div class="stat-card glass-plaque sheen-surface">
         <span class="stat-label">Обрані закладки ★</span>
@@ -1503,7 +1595,7 @@
     const rowsHtml = Object.entries(topicMap)
       .filter(([name, info]) => !q || name.toLowerCase().includes(q) || info.mod.includes(q))
       .map(([name, info]) => {
-        const tp = Math.round((info.mastered / info.total) * 100);
+        const tp = info.total ? Math.round((info.mastered / info.total) * 100) : 0;
         return `
           <div class="topic-row" data-mod="${info.mod}" data-topic="${escHtml(name)}">
             <div>
@@ -1521,11 +1613,37 @@
   }
 
   // =========================================================================
+  // Lazy Chunk Coordination
+  // =========================================================================
+  async function ensureActiveScopeData(loadAllInScope = false) {
+    const mod = state.ui.module;
+    const topic = state.ui.filters.topic;
+    const hasSearch = Boolean((state.ui.filters.search || "").trim());
+    const needAll = loadAllInScope || hasSearch || state.ui.tab === "data" || state.ui.filters.status !== "all";
+
+    if (needAll) {
+      const added = state.ui.tab === "data" || (hasSearch && mod === "all")
+        ? await DL.ensureAllLoaded(6)
+        : await DL.ensureScopeAll(mod, topic, 5);
+      if (added > 0) onFilterChange(false, true);
+      return;
+    }
+
+    const { immediate, remaining } = await DL.ensureScopeInitial(mod, topic);
+    if (immediate > 0) {
+      onFilterChange(false, true);
+    }
+    if (remaining && remaining.length) {
+      DL.scheduleIdleBackgroundLoad(remaining, 2);
+    }
+  }
+
+  // =========================================================================
   // Navigation, Filters & Global Orchestration
   // =========================================================================
   function switchTab(tab) {
+    state.ui.tab = tab;
     withViewTransition(() => {
-      state.ui.tab = tab;
       document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       ["quizlet", "grid", "contrast", "cloze", "data"].forEach((t) => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
@@ -1536,28 +1654,35 @@
       else onFilterChange(false);
     });
     saveState();
+    ensureActiveScopeData(tab === "data");
   }
 
   function switchModule(mod) {
+    state.ui.module = mod;
+    populateFilterOptions();
     withViewTransition(() => {
-      state.ui.module = mod;
       document.documentElement.dataset.module = mod;
       document.querySelectorAll(".mod-btn").forEach((b) => b.classList.toggle("active", b.dataset.mod === mod));
-      populateFilterOptions();
       onFilterChange(false);
     });
     saveState();
+    ensureActiveScopeData(false);
   }
 
-  function onFilterChange(persist = true) {
+  function onFilterChange(persist = true, fromChunkLoad = false) {
     gridLimit = 60;
     const tab = state.ui.tab;
-    if (tab === "quizlet") refreshQuizletDeck();
+    if (tab === "quizlet") refreshQuizletDeck(fromChunkLoad && qzDeck.length > 0);
     else if (tab === "grid") renderGrid();
-    else if (tab === "contrast") nextContrast();
-    else if (tab === "cloze") nextCloze();
-    else if (tab === "data") renderStats();
-    if (persist) saveState();
+    else if (tab === "contrast") {
+      if (!fromChunkLoad || !scCurrent) nextContrast();
+    } else if (tab === "cloze") {
+      if (!fromChunkLoad || !clCurrent) nextCloze();
+    } else if (tab === "data") renderStats();
+    if (persist) {
+      saveState();
+      ensureActiveScopeData(false);
+    }
   }
 
   function refreshAllViews() {
@@ -1777,7 +1902,7 @@
       if (!btn) return;
       const id = btn.dataset.id;
       const act = btn.dataset.act;
-      const it = ITEM_BY_ID.get(id);
+      const it = getItemById(id);
       if (!it) return;
       if (act === "speak") speakTerm(it.term, it.id);
       else if (act === "star") {
@@ -1860,15 +1985,18 @@
       switchTab("quizlet");
     });
 
-    document.getElementById("export-json-btn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(ITEMS, null, 2)], { type: "application/json" });
+    document.getElementById("export-json-btn").addEventListener("click", async () => {
+      showToast("Готуємо повний експорт бази…");
+      await DL.ensureAllLoaded(6);
+      const allItems = getItems();
+      const blob = new Blob([JSON.stringify(allItems, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "LexiClimb_2310_DB.json";
+      a.download = `LexiClimb_${allItems.length}_DB.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast("Базу 2310 слів експортовано");
+      showToast(`Базу ${allItems.length} слів експортовано`);
     });
 
     document.getElementById("btn-export-backup").addEventListener("click", () => {
@@ -1895,7 +2023,7 @@
         } else if (typeof parsed === "object" && !Array.isArray(parsed)) {
           const now = Date.now();
           for (const [id, st] of Object.entries(parsed)) {
-            if (ITEM_BY_ID.has(id) && (st === "mastered" || st === "learning")) {
+            if (DL.isValidItemId(id) && (st === "mastered" || st === "learning")) {
               state.progress[id] = { s: st, box: st === "mastered" ? 3 : 0, due: now, reps: 1, lapses: 0, star: false, updated: now };
             }
           }
@@ -2167,18 +2295,36 @@
   }
 
   // =========================================================================
-  // Bootstrap
+  // Bootstrap (Manifest -> Instant First Chunk -> Idle Background Streaming)
   // =========================================================================
-  function init() {
+  let chunkUiTimer = null;
+  function onBackgroundChunkLoaded() {
+    clearTimeout(chunkUiTimer);
+    chunkUiTimer = setTimeout(() => {
+      updateTelemetry();
+      onFilterChange(false, true);
+    }, 60);
+  }
+
+  async function init() {
     initDialogs();
     initSwipeGestures();
     applySettingsToDOM();
     syncSettingsControls();
     bindEvents();
-    restoreUIFromState();
     populateVoices();
     checkUrlSyncHash();
     initStorageDurability();
+    DL.subscribe(onBackgroundChunkLoaded);
+
+    try {
+      await DL.loadManifest();
+      restoreUIFromState();
+      await ensureActiveScopeData(state.ui.tab === "data");
+    } catch (err) {
+      console.error("LexiClimb manifest load error:", err);
+      showToast("❌ Не вдалося завантажити базу словника (перевір підключення)");
+    }
   }
 
   init();
