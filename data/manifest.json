@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:54:19Z",
-  "totalItems": 3316,
-  "nextNumericId": 3316,
+  "generatedAt": "2026-12-16T22:01:49Z",
+  "totalItems": 3949,
+  "nextNumericId": 3949,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,12 +88,16 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 1556,
-      "chunkCount": 9,
+      "count": 2189,
+      "chunkCount": 13,
       "topics": [
         "Med-Cluster 01: Gross & Clinical Anatomy",
         "Med-Cluster 08: Endocrinology & Metabolism",
         "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck",
+        "Med-Cluster 06: General & Operative Surgery",
+        "Med-Cluster 07: Internal Medicine & Propedeutics",
+        "Med-Cluster 09: Ophthalmology & Visual Sciences",
+        "Med-Cluster 02: Pathological Anatomy & Histopathology",
         "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
         "Med-Cluster 04: Clinical Pharmacology & WHO INN",
         "Med-Cluster 05: Radiology & Diagnostic Imaging",
@@ -118,16 +122,18 @@
         "anatomy",
         "endocrinology",
         "ent",
+        "general_surgery",
+        "internal_medicine",
+        "ophthalmology",
+        "pathological_anatomy",
         "pathophysiology",
         "pharmacology",
         "radiology",
         "clinical_communication",
-        "general_surgery",
         "oncology",
         "academic_medicine",
         "medical_education",
         "forensic_law",
-        "internal_medicine",
         "gastroenterology",
         "healthcare_systems",
         "emergency_trauma",
@@ -452,6 +458,98 @@
         3315
       ],
       "bytes": 127728
+    },
+    {
+      "id": "medical/cluster_general_surgery",
+      "module": "medical",
+      "file": "data/medical/cluster_general_surgery.json",
+      "legacy": false,
+      "count": 165,
+      "topics": [
+        "Med-Cluster 06: General & Operative Surgery"
+      ],
+      "clusters": [
+        "general_surgery"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3475,
+        3639
+      ],
+      "bytes": 149061
+    },
+    {
+      "id": "medical/cluster_internal_medicine",
+      "module": "medical",
+      "file": "data/medical/cluster_internal_medicine.json",
+      "legacy": false,
+      "count": 151,
+      "topics": [
+        "Med-Cluster 07: Internal Medicine & Propedeutics"
+      ],
+      "clusters": [
+        "internal_medicine"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3640,
+        3790
+      ],
+      "bytes": 130821
+    },
+    {
+      "id": "medical/cluster_ophthalmology",
+      "module": "medical",
+      "file": "data/medical/cluster_ophthalmology.json",
+      "legacy": false,
+      "count": 158,
+      "topics": [
+        "Med-Cluster 09: Ophthalmology & Visual Sciences"
+      ],
+      "clusters": [
+        "ophthalmology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3791,
+        3948
+      ],
+      "bytes": 132608
+    },
+    {
+      "id": "medical/cluster_pathological_anatomy",
+      "module": "medical",
+      "file": "data/medical/cluster_pathological_anatomy.json",
+      "legacy": false,
+      "count": 159,
+      "topics": [
+        "Med-Cluster 02: Pathological Anatomy & Histopathology"
+      ],
+      "clusters": [
+        "pathological_anatomy"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3316,
+        3474
+      ],
+      "bytes": 143015
     },
     {
       "id": "medical/cluster_pathophysiology",
@@ -985,6 +1083,16 @@
     },
     {
       "module": "medical",
+      "topic": "Med-Cluster 02: Pathological Anatomy & Histopathology",
+      "count": 159,
+      "levels": {
+        "B2": 88,
+        "C1": 43,
+        "B1": 28
+      }
+    },
+    {
+      "module": "medical",
       "topic": "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
       "count": 170,
       "levels": {
@@ -1015,12 +1123,42 @@
     },
     {
       "module": "medical",
+      "topic": "Med-Cluster 06: General & Operative Surgery",
+      "count": 165,
+      "levels": {
+        "B2": 69,
+        "B1": 39,
+        "C1": 57
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 07: Internal Medicine & Propedeutics",
+      "count": 151,
+      "levels": {
+        "C1": 56,
+        "B2": 72,
+        "B1": 23
+      }
+    },
+    {
+      "module": "medical",
       "topic": "Med-Cluster 08: Endocrinology & Metabolism",
       "count": 166,
       "levels": {
         "B1": 21,
         "C1": 53,
         "B2": 92
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 09: Ophthalmology & Visual Sciences",
+      "count": 158,
+      "levels": {
+        "B1": 28,
+        "B2": 69,
+        "C1": 61
       }
     },
     {
