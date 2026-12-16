@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:51:26Z",
-  "totalItems": 2660,
-  "nextNumericId": 2660,
+  "generatedAt": "2026-12-16T21:51:36Z",
+  "totalItems": 2830,
+  "nextNumericId": 2830,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,10 +88,11 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 900,
-      "chunkCount": 5,
+      "count": 1070,
+      "chunkCount": 6,
       "topics": [
         "Med-Cluster 01: Gross & Clinical Anatomy",
+        "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
         "Med-Cluster 04: Clinical Pharmacology & WHO INN",
         "Med-1: Clinical Examination, Symptoms & Communication",
         "Med-2: Diagnostics, Laboratory & Imaging",
@@ -112,6 +113,7 @@
       ],
       "clusters": [
         "anatomy",
+        "pathophysiology",
         "pharmacology",
         "clinical_communication",
         "radiology",
@@ -400,6 +402,29 @@
         2479
       ],
       "bytes": 122690
+    },
+    {
+      "id": "medical/cluster_pathophysiology",
+      "module": "medical",
+      "file": "data/medical/cluster_pathophysiology.json",
+      "legacy": false,
+      "count": 170,
+      "topics": [
+        "Med-Cluster 03: Pathophysiology & Organ Dysfunction"
+      ],
+      "clusters": [
+        "pathophysiology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2660,
+        2829
+      ],
+      "bytes": 151899
     },
     {
       "id": "medical/cluster_pharmacology",
@@ -883,6 +908,16 @@
         "B2": 80,
         "B1": 42,
         "C1": 48
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
+      "count": 170,
+      "levels": {
+        "B2": 67,
+        "C1": 71,
+        "B1": 32
       }
     },
     {
