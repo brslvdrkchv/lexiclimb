@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:50:50Z",
-  "totalItems": 2480,
-  "nextNumericId": 2480,
+  "generatedAt": "2026-12-16T21:51:26Z",
+  "totalItems": 2660,
+  "nextNumericId": 2660,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,10 +88,11 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 720,
-      "chunkCount": 4,
+      "count": 900,
+      "chunkCount": 5,
       "topics": [
         "Med-Cluster 01: Gross & Clinical Anatomy",
+        "Med-Cluster 04: Clinical Pharmacology & WHO INN",
         "Med-1: Clinical Examination, Symptoms & Communication",
         "Med-2: Diagnostics, Laboratory & Imaging",
         "Med-3: General & Hepatopancreatobiliary Surgery",
@@ -111,11 +112,11 @@
       ],
       "clusters": [
         "anatomy",
+        "pharmacology",
         "clinical_communication",
         "radiology",
         "general_surgery",
         "oncology",
-        "pharmacology",
         "academic_medicine",
         "medical_education",
         "forensic_law",
@@ -399,6 +400,29 @@
         2479
       ],
       "bytes": 122690
+    },
+    {
+      "id": "medical/cluster_pharmacology",
+      "module": "medical",
+      "file": "data/medical/cluster_pharmacology.json",
+      "legacy": false,
+      "count": 180,
+      "topics": [
+        "Med-Cluster 04: Clinical Pharmacology & WHO INN"
+      ],
+      "clusters": [
+        "pharmacology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2480,
+        2659
+      ],
+      "bytes": 154124
     },
     {
       "id": "medical/legacy_medical_01",
@@ -859,6 +883,16 @@
         "B2": 80,
         "B1": 42,
         "C1": 48
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 04: Clinical Pharmacology & WHO INN",
+      "count": 180,
+      "levels": {
+        "B2": 86,
+        "C1": 57,
+        "B1": 37
       }
     },
     {
