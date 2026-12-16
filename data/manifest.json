@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:52:10Z",
-  "totalItems": 2992,
-  "nextNumericId": 2992,
+  "generatedAt": "2026-12-16T21:54:19Z",
+  "totalItems": 3316,
+  "nextNumericId": 3316,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,10 +88,12 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 1232,
-      "chunkCount": 7,
+      "count": 1556,
+      "chunkCount": 9,
       "topics": [
         "Med-Cluster 01: Gross & Clinical Anatomy",
+        "Med-Cluster 08: Endocrinology & Metabolism",
+        "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck",
         "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
         "Med-Cluster 04: Clinical Pharmacology & WHO INN",
         "Med-Cluster 05: Radiology & Diagnostic Imaging",
@@ -114,6 +116,8 @@
       ],
       "clusters": [
         "anatomy",
+        "endocrinology",
+        "ent",
         "pathophysiology",
         "pharmacology",
         "radiology",
@@ -127,7 +131,6 @@
         "gastroenterology",
         "healthcare_systems",
         "emergency_trauma",
-        "endocrinology",
         "clinical_abbreviations"
       ],
       "levels": [
@@ -403,6 +406,52 @@
         2479
       ],
       "bytes": 122690
+    },
+    {
+      "id": "medical/cluster_endocrinology",
+      "module": "medical",
+      "file": "data/medical/cluster_endocrinology.json",
+      "legacy": false,
+      "count": 166,
+      "topics": [
+        "Med-Cluster 08: Endocrinology & Metabolism"
+      ],
+      "clusters": [
+        "endocrinology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2992,
+        3157
+      ],
+      "bytes": 147597
+    },
+    {
+      "id": "medical/cluster_ent",
+      "module": "medical",
+      "file": "data/medical/cluster_ent.json",
+      "legacy": false,
+      "count": 158,
+      "topics": [
+        "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck"
+      ],
+      "clusters": [
+        "ent"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3158,
+        3315
+      ],
+      "bytes": 127728
     },
     {
       "id": "medical/cluster_pathophysiology",
@@ -962,6 +1011,26 @@
         "B1": 32,
         "B2": 83,
         "C1": 47
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 08: Endocrinology & Metabolism",
+      "count": 166,
+      "levels": {
+        "B1": 21,
+        "C1": 53,
+        "B2": 92
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck",
+      "count": 158,
+      "levels": {
+        "B2": 71,
+        "B1": 36,
+        "C1": 51
       }
     },
     {
