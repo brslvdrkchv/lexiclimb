@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T21:51:36Z",
-  "totalItems": 2830,
-  "nextNumericId": 2830,
+  "generatedAt": "2026-12-16T21:52:10Z",
+  "totalItems": 2992,
+  "nextNumericId": 2992,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,12 +88,13 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 1070,
-      "chunkCount": 6,
+      "count": 1232,
+      "chunkCount": 7,
       "topics": [
         "Med-Cluster 01: Gross & Clinical Anatomy",
         "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
         "Med-Cluster 04: Clinical Pharmacology & WHO INN",
+        "Med-Cluster 05: Radiology & Diagnostic Imaging",
         "Med-1: Clinical Examination, Symptoms & Communication",
         "Med-2: Diagnostics, Laboratory & Imaging",
         "Med-3: General & Hepatopancreatobiliary Surgery",
@@ -115,8 +116,8 @@
         "anatomy",
         "pathophysiology",
         "pharmacology",
-        "clinical_communication",
         "radiology",
+        "clinical_communication",
         "general_surgery",
         "oncology",
         "academic_medicine",
@@ -448,6 +449,29 @@
         2659
       ],
       "bytes": 154124
+    },
+    {
+      "id": "medical/cluster_radiology",
+      "module": "medical",
+      "file": "data/medical/cluster_radiology.json",
+      "legacy": false,
+      "count": 162,
+      "topics": [
+        "Med-Cluster 05: Radiology & Diagnostic Imaging"
+      ],
+      "clusters": [
+        "radiology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2830,
+        2991
+      ],
+      "bytes": 141868
     },
     {
       "id": "medical/legacy_medical_01",
@@ -928,6 +952,16 @@
         "B2": 86,
         "C1": 57,
         "B1": 37
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 05: Radiology & Diagnostic Imaging",
+      "count": 162,
+      "levels": {
+        "B1": 32,
+        "B2": 83,
+        "C1": 47
       }
     },
     {
