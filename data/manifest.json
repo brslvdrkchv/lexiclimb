@@ -1,0 +1,1255 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-16T22:01:49Z",
+  "totalItems": 3949,
+  "nextNumericId": 3949,
+  "modules": {
+    "general": {
+      "label": "General B1–C1",
+      "count": 1220,
+      "chunkCount": 6,
+      "topics": [
+        "B1-1: Education & Learning Styles",
+        "B1-2: Work, Career & Workplace",
+        "B1-3: Environment & Climate Change",
+        "B1-4: Technology, Internet & Social Media",
+        "B1-5: Travel, Tourism & Culture",
+        "B1-6: Relationships & Social Life",
+        "B1-7: Services & Consumer Rights",
+        "B1-8: Media, News & Entertainment",
+        "B2-1: Society & Social Issues",
+        "B2-2: Crime, Law & Justice",
+        "B2-3: Economy, Business & Finance",
+        "B2-4: Science, Innovation & AI",
+        "B2-5: Globalisation & International Relations",
+        "B2-6: Media Literacy & Advertising",
+        "B2-7: Psychology & Human Behaviour",
+        "B2-8: Functional Academic Lexis (B2)",
+        "C1-Start-1: Change, Trends & Cause-Effect",
+        "C1-Start-2: Work, Productivity & Decision-Making",
+        "C1-Start-3: Academic Discourse & Critical Thinking",
+        "C1-Start-4: Society, Governance & Ethics",
+        "C1-1: Governance, Policy & Civic Institutions",
+        "C1-2: Macroeconomics, Sustainable Development & Corporate Ethics",
+        "C1-3: Sociology, Cultural Anthropology & Value Shifts",
+        "C1-4: Cognitive Science, Philosophy & Ethics",
+        "C1-5: Rhetoric, Persuasion & Nuanced Communication",
+        "C1-6: Arts, Aesthetics & Cultural Heritage"
+      ],
+      "clusters": [
+        "general_b1",
+        "general_b2",
+        "general_c1"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ]
+    },
+    "roadmap": {
+      "label": "B1 Roadmap",
+      "count": 300,
+      "chunkCount": 2,
+      "topics": [
+        "Roadmap B1 — Unit 1: Profiles, Characteristics & Change",
+        "Roadmap B1 — Unit 2: Feelings, Memories & Culture Shock",
+        "Roadmap B1 — Unit 3: Experiences, Keeping in Touch & Town",
+        "Roadmap B1 — Unit 4: Lifestyles, Brands & Film Criticism",
+        "Roadmap B1 — Unit 5: Appearance, Living Space & Food",
+        "Roadmap B1 — Unit 6: Everyday Activities, Crime & Environment",
+        "Roadmap B1 — Unit 7: Skills, Life Events & Outdoor Equipment",
+        "Roadmap B1 — Unit 8: Rules, Comment Adverbs & Natural World",
+        "Roadmap B1 — Unit 9: Shopping, Strong Adjectives, Art & Complaints",
+        "Roadmap B1 — Unit 10: Education, Green Cities & Job Interviews"
+      ],
+      "clusters": [
+        "roadmap_b1"
+      ],
+      "levels": [
+        "B1"
+      ]
+    },
+    "stylistics": {
+      "label": "Стилістика та Ідіоми",
+      "count": 240,
+      "chunkCount": 2,
+      "topics": [
+        "Stylistics-1: Discourse & Linking Expressions",
+        "Stylistics-2: Feelings, Emotions & Nuanced Reactions",
+        "Stylistics-3: Idioms & Fixed Expressions"
+      ],
+      "clusters": [
+        "stylistics_idioms"
+      ],
+      "levels": [
+        "C1"
+      ]
+    },
+    "medical": {
+      "label": "Medical & Clinical",
+      "count": 2189,
+      "chunkCount": 13,
+      "topics": [
+        "Med-Cluster 01: Gross & Clinical Anatomy",
+        "Med-Cluster 08: Endocrinology & Metabolism",
+        "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck",
+        "Med-Cluster 06: General & Operative Surgery",
+        "Med-Cluster 07: Internal Medicine & Propedeutics",
+        "Med-Cluster 09: Ophthalmology & Visual Sciences",
+        "Med-Cluster 02: Pathological Anatomy & Histopathology",
+        "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
+        "Med-Cluster 04: Clinical Pharmacology & WHO INN",
+        "Med-Cluster 05: Radiology & Diagnostic Imaging",
+        "Med-1: Clinical Examination, Symptoms & Communication",
+        "Med-2: Diagnostics, Laboratory & Imaging",
+        "Med-3: General & Hepatopancreatobiliary Surgery",
+        "Med-4: Clinical Oncology & Tumor Biology",
+        "Med-5: Pharmacology, Intensive Care & Perioperative",
+        "Med-6: Academic Medicine, Biostatistics & Clinical Trials",
+        "Med-Textbook-1: Medical Education (Ukraine, USA, UK)",
+        "Med-Textbook-2: History of Medicine & Bioethics",
+        "Med-Textbook-3: Human Body & Musculoskeletal System",
+        "Med-Textbook-4: Circulatory & Respiratory Systems",
+        "Med-Textbook-5: Digestive & Hepatobiliary System",
+        "Med-Textbook-6: Health Care Systems & Hospital Structure",
+        "Med-Textbook-7: Medical Emergencies & Injuries",
+        "Med-Textbook-8: Pharmacy, Formulations & Administration",
+        "Med-Textbook-9: Nutrition, Metabolism & Vitamins",
+        "Med-Textbook-10: Clinical Abbreviations & Medical Roots"
+      ],
+      "clusters": [
+        "anatomy",
+        "endocrinology",
+        "ent",
+        "general_surgery",
+        "internal_medicine",
+        "ophthalmology",
+        "pathological_anatomy",
+        "pathophysiology",
+        "pharmacology",
+        "radiology",
+        "clinical_communication",
+        "oncology",
+        "academic_medicine",
+        "medical_education",
+        "forensic_law",
+        "gastroenterology",
+        "healthcare_systems",
+        "emergency_trauma",
+        "clinical_abbreviations"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ]
+    }
+  },
+  "chunks": [
+    {
+      "id": "general/legacy_general_01",
+      "module": "general",
+      "file": "data/general/legacy_general_01.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "B1-1: Education & Learning Styles",
+        "B1-2: Work, Career & Workplace",
+        "B1-3: Environment & Climate Change",
+        "B1-4: Technology, Internet & Social Media",
+        "B1-5: Travel, Tourism & Culture"
+      ],
+      "clusters": [
+        "general_b1"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "idRange": [
+        0,
+        199
+      ],
+      "bytes": 94010
+    },
+    {
+      "id": "general/legacy_general_02",
+      "module": "general",
+      "file": "data/general/legacy_general_02.json",
+      "legacy": true,
+      "count": 220,
+      "topics": [
+        "B1-6: Relationships & Social Life",
+        "B1-7: Services & Consumer Rights",
+        "B1-8: Media, News & Entertainment",
+        "B2-1: Society & Social Issues",
+        "B2-2: Crime, Law & Justice"
+      ],
+      "clusters": [
+        "general_b1",
+        "general_b2"
+      ],
+      "levels": [
+        "B1",
+        "B2"
+      ],
+      "idRange": [
+        200,
+        419
+      ],
+      "bytes": 102230
+    },
+    {
+      "id": "general/legacy_general_03",
+      "module": "general",
+      "file": "data/general/legacy_general_03.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "B2-3: Economy, Business & Finance",
+        "B2-4: Science, Innovation & AI",
+        "B2-5: Globalisation & International Relations",
+        "B2-6: Media Literacy & Advertising"
+      ],
+      "clusters": [
+        "general_b2"
+      ],
+      "levels": [
+        "B2"
+      ],
+      "idRange": [
+        420,
+        619
+      ],
+      "bytes": 98583
+    },
+    {
+      "id": "general/legacy_general_04",
+      "module": "general",
+      "file": "data/general/legacy_general_04.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "B2-7: Psychology & Human Behaviour",
+        "B2-8: Functional Academic Lexis (B2)",
+        "C1-Start-1: Change, Trends & Cause-Effect",
+        "C1-Start-2: Work, Productivity & Decision-Making"
+      ],
+      "clusters": [
+        "general_b2",
+        "general_c1"
+      ],
+      "levels": [
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        620,
+        819
+      ],
+      "bytes": 100824
+    },
+    {
+      "id": "general/legacy_general_05",
+      "module": "general",
+      "file": "data/general/legacy_general_05.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "C1-Start-3: Academic Discourse & Critical Thinking",
+        "C1-Start-4: Society, Governance & Ethics",
+        "C1-1: Governance, Policy & Civic Institutions",
+        "C1-2: Macroeconomics, Sustainable Development & Corporate Ethics"
+      ],
+      "clusters": [
+        "general_c1"
+      ],
+      "levels": [
+        "C1"
+      ],
+      "idRange": [
+        820,
+        1019
+      ],
+      "bytes": 102963
+    },
+    {
+      "id": "general/legacy_general_06",
+      "module": "general",
+      "file": "data/general/legacy_general_06.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "C1-3: Sociology, Cultural Anthropology & Value Shifts",
+        "C1-4: Cognitive Science, Philosophy & Ethics",
+        "C1-5: Rhetoric, Persuasion & Nuanced Communication",
+        "C1-6: Arts, Aesthetics & Cultural Heritage"
+      ],
+      "clusters": [
+        "general_c1"
+      ],
+      "levels": [
+        "C1"
+      ],
+      "idRange": [
+        1020,
+        1219
+      ],
+      "bytes": 101963
+    },
+    {
+      "id": "roadmap/legacy_roadmap_01",
+      "module": "roadmap",
+      "file": "data/roadmap/legacy_roadmap_01.json",
+      "legacy": true,
+      "count": 210,
+      "topics": [
+        "Roadmap B1 — Unit 1: Profiles, Characteristics & Change",
+        "Roadmap B1 — Unit 2: Feelings, Memories & Culture Shock",
+        "Roadmap B1 — Unit 3: Experiences, Keeping in Touch & Town",
+        "Roadmap B1 — Unit 4: Lifestyles, Brands & Film Criticism",
+        "Roadmap B1 — Unit 5: Appearance, Living Space & Food",
+        "Roadmap B1 — Unit 6: Everyday Activities, Crime & Environment",
+        "Roadmap B1 — Unit 7: Skills, Life Events & Outdoor Equipment"
+      ],
+      "clusters": [
+        "roadmap_b1"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "idRange": [
+        1220,
+        1429
+      ],
+      "bytes": 113094
+    },
+    {
+      "id": "roadmap/legacy_roadmap_02",
+      "module": "roadmap",
+      "file": "data/roadmap/legacy_roadmap_02.json",
+      "legacy": true,
+      "count": 90,
+      "topics": [
+        "Roadmap B1 — Unit 8: Rules, Comment Adverbs & Natural World",
+        "Roadmap B1 — Unit 9: Shopping, Strong Adjectives, Art & Complaints",
+        "Roadmap B1 — Unit 10: Education, Green Cities & Job Interviews"
+      ],
+      "clusters": [
+        "roadmap_b1"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "idRange": [
+        1430,
+        1519
+      ],
+      "bytes": 48047
+    },
+    {
+      "id": "stylistics/legacy_stylistics_01",
+      "module": "stylistics",
+      "file": "data/stylistics/legacy_stylistics_01.json",
+      "legacy": true,
+      "count": 140,
+      "topics": [
+        "Stylistics-1: Discourse & Linking Expressions",
+        "Stylistics-2: Feelings, Emotions & Nuanced Reactions"
+      ],
+      "clusters": [
+        "stylistics_idioms"
+      ],
+      "levels": [
+        "C1"
+      ],
+      "idRange": [
+        1520,
+        1659
+      ],
+      "bytes": 76212
+    },
+    {
+      "id": "stylistics/legacy_stylistics_02",
+      "module": "stylistics",
+      "file": "data/stylistics/legacy_stylistics_02.json",
+      "legacy": true,
+      "count": 100,
+      "topics": [
+        "Stylistics-3: Idioms & Fixed Expressions"
+      ],
+      "clusters": [
+        "stylistics_idioms"
+      ],
+      "levels": [
+        "C1"
+      ],
+      "idRange": [
+        1660,
+        1759
+      ],
+      "bytes": 55406
+    },
+    {
+      "id": "medical/cluster_anatomy",
+      "module": "medical",
+      "file": "data/medical/cluster_anatomy.json",
+      "legacy": false,
+      "count": 170,
+      "topics": [
+        "Med-Cluster 01: Gross & Clinical Anatomy"
+      ],
+      "clusters": [
+        "anatomy"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2310,
+        2479
+      ],
+      "bytes": 122690
+    },
+    {
+      "id": "medical/cluster_endocrinology",
+      "module": "medical",
+      "file": "data/medical/cluster_endocrinology.json",
+      "legacy": false,
+      "count": 166,
+      "topics": [
+        "Med-Cluster 08: Endocrinology & Metabolism"
+      ],
+      "clusters": [
+        "endocrinology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2992,
+        3157
+      ],
+      "bytes": 147597
+    },
+    {
+      "id": "medical/cluster_ent",
+      "module": "medical",
+      "file": "data/medical/cluster_ent.json",
+      "legacy": false,
+      "count": 158,
+      "topics": [
+        "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck"
+      ],
+      "clusters": [
+        "ent"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3158,
+        3315
+      ],
+      "bytes": 127728
+    },
+    {
+      "id": "medical/cluster_general_surgery",
+      "module": "medical",
+      "file": "data/medical/cluster_general_surgery.json",
+      "legacy": false,
+      "count": 165,
+      "topics": [
+        "Med-Cluster 06: General & Operative Surgery"
+      ],
+      "clusters": [
+        "general_surgery"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3475,
+        3639
+      ],
+      "bytes": 149061
+    },
+    {
+      "id": "medical/cluster_internal_medicine",
+      "module": "medical",
+      "file": "data/medical/cluster_internal_medicine.json",
+      "legacy": false,
+      "count": 151,
+      "topics": [
+        "Med-Cluster 07: Internal Medicine & Propedeutics"
+      ],
+      "clusters": [
+        "internal_medicine"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3640,
+        3790
+      ],
+      "bytes": 130821
+    },
+    {
+      "id": "medical/cluster_ophthalmology",
+      "module": "medical",
+      "file": "data/medical/cluster_ophthalmology.json",
+      "legacy": false,
+      "count": 158,
+      "topics": [
+        "Med-Cluster 09: Ophthalmology & Visual Sciences"
+      ],
+      "clusters": [
+        "ophthalmology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3791,
+        3948
+      ],
+      "bytes": 132608
+    },
+    {
+      "id": "medical/cluster_pathological_anatomy",
+      "module": "medical",
+      "file": "data/medical/cluster_pathological_anatomy.json",
+      "legacy": false,
+      "count": 159,
+      "topics": [
+        "Med-Cluster 02: Pathological Anatomy & Histopathology"
+      ],
+      "clusters": [
+        "pathological_anatomy"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3316,
+        3474
+      ],
+      "bytes": 143015
+    },
+    {
+      "id": "medical/cluster_pathophysiology",
+      "module": "medical",
+      "file": "data/medical/cluster_pathophysiology.json",
+      "legacy": false,
+      "count": 170,
+      "topics": [
+        "Med-Cluster 03: Pathophysiology & Organ Dysfunction"
+      ],
+      "clusters": [
+        "pathophysiology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2660,
+        2829
+      ],
+      "bytes": 151899
+    },
+    {
+      "id": "medical/cluster_pharmacology",
+      "module": "medical",
+      "file": "data/medical/cluster_pharmacology.json",
+      "legacy": false,
+      "count": 180,
+      "topics": [
+        "Med-Cluster 04: Clinical Pharmacology & WHO INN"
+      ],
+      "clusters": [
+        "pharmacology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2480,
+        2659
+      ],
+      "bytes": 154124
+    },
+    {
+      "id": "medical/cluster_radiology",
+      "module": "medical",
+      "file": "data/medical/cluster_radiology.json",
+      "legacy": false,
+      "count": 162,
+      "topics": [
+        "Med-Cluster 05: Radiology & Diagnostic Imaging"
+      ],
+      "clusters": [
+        "radiology"
+      ],
+      "levels": [
+        "B1",
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        2830,
+        2991
+      ],
+      "bytes": 141868
+    },
+    {
+      "id": "medical/legacy_medical_01",
+      "module": "medical",
+      "file": "data/medical/legacy_medical_01.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "Med-1: Clinical Examination, Symptoms & Communication",
+        "Med-2: Diagnostics, Laboratory & Imaging",
+        "Med-3: General & Hepatopancreatobiliary Surgery",
+        "Med-4: Clinical Oncology & Tumor Biology"
+      ],
+      "clusters": [
+        "clinical_communication",
+        "radiology",
+        "general_surgery",
+        "oncology"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "idRange": [
+        1760,
+        1959
+      ],
+      "bytes": 110375
+    },
+    {
+      "id": "medical/legacy_medical_02",
+      "module": "medical",
+      "file": "data/medical/legacy_medical_02.json",
+      "legacy": true,
+      "count": 200,
+      "topics": [
+        "Med-5: Pharmacology, Intensive Care & Perioperative",
+        "Med-6: Academic Medicine, Biostatistics & Clinical Trials",
+        "Med-Textbook-1: Medical Education (Ukraine, USA, UK)",
+        "Med-Textbook-2: History of Medicine & Bioethics",
+        "Med-Textbook-3: Human Body & Musculoskeletal System",
+        "Med-Textbook-4: Circulatory & Respiratory Systems"
+      ],
+      "clusters": [
+        "pharmacology",
+        "academic_medicine",
+        "medical_education",
+        "forensic_law",
+        "anatomy",
+        "internal_medicine"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "idRange": [
+        1960,
+        2159
+      ],
+      "bytes": 111233
+    },
+    {
+      "id": "medical/legacy_medical_03",
+      "module": "medical",
+      "file": "data/medical/legacy_medical_03.json",
+      "legacy": true,
+      "count": 150,
+      "topics": [
+        "Med-Textbook-5: Digestive & Hepatobiliary System",
+        "Med-Textbook-6: Health Care Systems & Hospital Structure",
+        "Med-Textbook-7: Medical Emergencies & Injuries",
+        "Med-Textbook-8: Pharmacy, Formulations & Administration",
+        "Med-Textbook-9: Nutrition, Metabolism & Vitamins",
+        "Med-Textbook-10: Clinical Abbreviations & Medical Roots"
+      ],
+      "clusters": [
+        "gastroenterology",
+        "healthcare_systems",
+        "emergency_trauma",
+        "pharmacology",
+        "endocrinology",
+        "clinical_abbreviations"
+      ],
+      "levels": [
+        "B1"
+      ],
+      "idRange": [
+        2160,
+        2309
+      ],
+      "bytes": 82797
+    }
+  ],
+  "topicsIndex": [
+    {
+      "module": "general",
+      "topic": "B1-1: Education & Learning Styles",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-2: Work, Career & Workplace",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-3: Environment & Climate Change",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-4: Technology, Internet & Social Media",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-5: Travel, Tourism & Culture",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-6: Relationships & Social Life",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-7: Services & Consumer Rights",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B1-8: Media, News & Entertainment",
+      "count": 40,
+      "levels": {
+        "B1": 40
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-1: Society & Social Issues",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-2: Crime, Law & Justice",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-3: Economy, Business & Finance",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-4: Science, Innovation & AI",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-5: Globalisation & International Relations",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-6: Media Literacy & Advertising",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-7: Psychology & Human Behaviour",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "B2-8: Functional Academic Lexis (B2)",
+      "count": 50,
+      "levels": {
+        "B2": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-1: Governance, Policy & Civic Institutions",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-2: Macroeconomics, Sustainable Development & Corporate Ethics",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-3: Sociology, Cultural Anthropology & Value Shifts",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-4: Cognitive Science, Philosophy & Ethics",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-5: Rhetoric, Persuasion & Nuanced Communication",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-6: Arts, Aesthetics & Cultural Heritage",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-Start-1: Change, Trends & Cause-Effect",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-Start-2: Work, Productivity & Decision-Making",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-Start-3: Academic Discourse & Critical Thinking",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "general",
+      "topic": "C1-Start-4: Society, Governance & Ethics",
+      "count": 50,
+      "levels": {
+        "C1": 50
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 10: Education, Green Cities & Job Interviews",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 1: Profiles, Characteristics & Change",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 2: Feelings, Memories & Culture Shock",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 3: Experiences, Keeping in Touch & Town",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 4: Lifestyles, Brands & Film Criticism",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 5: Appearance, Living Space & Food",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 6: Everyday Activities, Crime & Environment",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 7: Skills, Life Events & Outdoor Equipment",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 8: Rules, Comment Adverbs & Natural World",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "roadmap",
+      "topic": "Roadmap B1 — Unit 9: Shopping, Strong Adjectives, Art & Complaints",
+      "count": 30,
+      "levels": {
+        "B1": 30
+      }
+    },
+    {
+      "module": "stylistics",
+      "topic": "Stylistics-1: Discourse & Linking Expressions",
+      "count": 80,
+      "levels": {
+        "C1": 80
+      }
+    },
+    {
+      "module": "stylistics",
+      "topic": "Stylistics-2: Feelings, Emotions & Nuanced Reactions",
+      "count": 60,
+      "levels": {
+        "C1": 60
+      }
+    },
+    {
+      "module": "stylistics",
+      "topic": "Stylistics-3: Idioms & Fixed Expressions",
+      "count": 100,
+      "levels": {
+        "C1": 100
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-1: Clinical Examination, Symptoms & Communication",
+      "count": 50,
+      "levels": {
+        "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-2: Diagnostics, Laboratory & Imaging",
+      "count": 50,
+      "levels": {
+        "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-3: General & Hepatopancreatobiliary Surgery",
+      "count": 50,
+      "levels": {
+        "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-4: Clinical Oncology & Tumor Biology",
+      "count": 50,
+      "levels": {
+        "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-5: Pharmacology, Intensive Care & Perioperative",
+      "count": 50,
+      "levels": {
+        "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-6: Academic Medicine, Biostatistics & Clinical Trials",
+      "count": 50,
+      "levels": {
+        "B1": 50
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 01: Gross & Clinical Anatomy",
+      "count": 170,
+      "levels": {
+        "B2": 80,
+        "B1": 42,
+        "C1": 48
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 02: Pathological Anatomy & Histopathology",
+      "count": 159,
+      "levels": {
+        "B2": 88,
+        "C1": 43,
+        "B1": 28
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 03: Pathophysiology & Organ Dysfunction",
+      "count": 170,
+      "levels": {
+        "B2": 67,
+        "C1": 71,
+        "B1": 32
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 04: Clinical Pharmacology & WHO INN",
+      "count": 180,
+      "levels": {
+        "B2": 86,
+        "C1": 57,
+        "B1": 37
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 05: Radiology & Diagnostic Imaging",
+      "count": 162,
+      "levels": {
+        "B1": 32,
+        "B2": 83,
+        "C1": 47
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 06: General & Operative Surgery",
+      "count": 165,
+      "levels": {
+        "B2": 69,
+        "B1": 39,
+        "C1": 57
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 07: Internal Medicine & Propedeutics",
+      "count": 151,
+      "levels": {
+        "C1": 56,
+        "B2": 72,
+        "B1": 23
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 08: Endocrinology & Metabolism",
+      "count": 166,
+      "levels": {
+        "B1": 21,
+        "C1": 53,
+        "B2": 92
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 09: Ophthalmology & Visual Sciences",
+      "count": 158,
+      "levels": {
+        "B1": 28,
+        "B2": 69,
+        "C1": 61
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck",
+      "count": 158,
+      "levels": {
+        "B2": 71,
+        "B1": 36,
+        "C1": 51
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-10: Clinical Abbreviations & Medical Roots",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-1: Medical Education (Ukraine, USA, UK)",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-2: History of Medicine & Bioethics",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-3: Human Body & Musculoskeletal System",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-4: Circulatory & Respiratory Systems",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-5: Digestive & Hepatobiliary System",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-6: Health Care Systems & Hospital Structure",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-7: Medical Emergencies & Injuries",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-8: Pharmacy, Formulations & Administration",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Textbook-9: Nutrition, Metabolism & Vitamins",
+      "count": 25,
+      "levels": {
+        "B1": 25
+      }
+    }
+  ]
+}

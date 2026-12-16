@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#050811" />
-  <meta name="description" content="LexiClimb B1→C1 + Medical — високотехнологічний тренажер 2310 англійських термінів із SRS-повторенням, тонкими налаштуваннями та збереженням прогресу." />
-  <title>LexiClimb B1→C1 + Medical — 2310 термінів</title>
+  <meta name="description" content="LexiClimb B1→C1 + Medical — високотехнологічний тренажер англійської та клінічної лексики із SRS-повторенням, лінивим завантаженням чанків, тонкими налаштуваннями та збереженням прогресу." />
+  <title>LexiClimb B1→C1 + Medical — Словниковий тренажер</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -48,7 +48,7 @@
               <circle class="ring-bg" cx="12" cy="12" r="9"></circle>
               <circle class="ring-fg" id="hdr-mastery-ring" cx="12" cy="12" r="9" stroke-dasharray="56.55" stroke-dashoffset="56.55"></circle>
             </svg>
-            <span>Засвоєно: <strong id="global-counter">0 / 2310</strong></span>
+            <span>Засвоєно: <strong id="global-counter">0 / …</strong></span>
           </div>
 
           <!-- Daily Goal + Streak Pill -->
@@ -201,6 +201,7 @@
                 <div class="fc-pills">
                   <span class="pill pill-accent" id="qz-level">B1</span>
                   <span class="pill" id="qz-tier">core</span>
+                  <span class="pill pill-register hidden" id="qz-register"></span>
                   <span class="pill" id="qz-status-badge">Нове</span>
                   <button type="button" class="star-btn" id="qz-star-front" title="Додати в обрані (F)" aria-label="Додати в обрані">☆</button>
                 </div>
@@ -208,6 +209,7 @@
 
               <div class="fc-center">
                 <div class="fc-term" id="qz-term">—</div>
+                <div class="fc-ipa hidden" id="qz-ipa"></div>
                 <div class="fc-pos" id="qz-pos">noun</div>
                 <!-- Inline Reveal Container (shown only in Reveal Mode) -->
                 <div class="fc-inline-reveal" id="qz-inline-reveal"></div>
@@ -226,6 +228,7 @@
                   <div>
                     <span class="fc-back-term" id="qz-back-term">—</span>
                     <span class="pill" id="qz-back-pos" style="margin-left:8px;">noun</span>
+                    <span class="fc-back-ipa hidden" id="qz-back-ipa"></span>
                   </div>
                   <div class="fc-pills">
                     <button type="button" class="btn btn-sm" id="qz-speak-back" aria-label="Озвучити">🔊</button>
@@ -233,6 +236,9 @@
                   </div>
                 </div>
                 <div class="fc-meanings" id="qz-meanings"></div>
+                <div class="fc-def-en hidden" id="qz-def-en"></div>
+                <div class="fc-lay-chip hidden" id="qz-lay"></div>
+                <div class="fc-syn-row hidden" id="qz-synonyms"></div>
                 <div class="fc-detail-box" id="qz-collocations"></div>
                 <div class="fc-detail-box" id="qz-example"></div>
               </div>
@@ -378,7 +384,7 @@
           <button type="button" class="btn btn-success" id="btn-copy-sync-url">🔗 Посилання-бекап (URL)</button>
           <button type="button" class="btn" id="btn-copy-sync">📋 Код синхронізації</button>
           <button type="button" class="btn" id="btn-paste-sync">📥 Вставити код</button>
-          <button type="button" class="btn" id="export-json-btn">📦 Експорт бази 2310 слів</button>
+          <button type="button" class="btn" id="export-json-btn">📦 Експорт бази (<span id="export-total-cnt">...</span>)</button>
           <button type="button" class="btn btn-danger" id="reset-progress-btn">🗑 Скинути прогрес</button>
         </div>
       </div>
@@ -754,7 +760,7 @@
   <!-- Toast Stack -->
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
 
-  <script src="js/data.js"></script>
+  <script src="js/data-loader.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
