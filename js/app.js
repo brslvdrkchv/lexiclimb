@@ -44,11 +44,15 @@
   // Voice character profiles (distinct gender preference, pitch & rate)
   const VOICE_PRESETS = {
     neutral: { label: "Стандартний", gender: "any", pitch: 100, rate: 95 },
+    leha: { label: "Льоха (AI Pack)", gender: "male", pitch: 90, rate: 94 },
     warm_f: { label: "Жіночий теплий", gender: "female", pitch: 108, rate: 90 },
     crisp_f: { label: "Жіночий чіткий", gender: "female", pitch: 115, rate: 100 },
+    academic_f: { label: "Професорка", gender: "female", pitch: 104, rate: 82 },
     warm_m: { label: "Чоловічий теплий", gender: "male", pitch: 88, rate: 90 },
     deep_m: { label: "Чоловічий грубий", gender: "male", pitch: 72, rate: 84 },
+    surgical_m: { label: "Хірург", gender: "male", pitch: 82, rate: 92 },
     clinical: { label: "Клінічний", gender: "any", pitch: 96, rate: 78 },
+    energetic: { label: "Інтенсив", gender: "any", pitch: 105, rate: 114 },
     random_mix: { label: "Мікс", gender: "random", pitch: 100, rate: 94 },
   };
 
@@ -91,8 +95,12 @@
   let audioCtx = null;
   let voicesCache = [];
   let activeAudioEl = null;
+  const AUDIO_CACHE_NAME = "lexiclimb-audio-v1";
   const dictAudioCache = new Map();
+  const audioBlobCache = new Map(); // url -> blobURL for instant offline replay
   const customAudioMap = new Map(); // normalized key (lc_0 or word) -> objectURL
+  const lehaPackIds = new Set();    // numeric indices available in audio/leha/manifest.json
+  let lehaManifestLoaded = false;
 
   // =========================================================================
   // Helpers: Dates, Escaping, Toasts, Web Audio Micro-SFX
@@ -703,6 +711,98 @@
     }
   }
 
+  let lehaManifestPromise = null;
+  function loadLehaPackManifest() {
+    if (lehaManifestPromise) return lehaManifestPromise;
+    const url = "audio/leha/manifest.json";
+    lehaManifestPromise = (async () => {
+      try {
+        let res = null;
+        if (navigator.onLine) {
+          res = await fetch(url).catch(() => null);
+          if (res && res.ok && "caches" in window) {
+            const cache = await caches.open(AUDIO_CACHE_NAME).catch(() => null);
+            if (cache) cache.put(url, res.clone()).catch(() => {});
+          }
+        }
+        if ((!res || !res.ok) && "caches" in window) {
+          const cache = await caches.open(AUDIO_CACHE_NAME).catch(() => null);
+          if (cache) res = await cache.match(url);
+        }
+        if (!res || !res.ok) return;
+        const data = await res.json();
+        for (const idNum of data.ids || []) {
+          lehaPackIds.add(Number(idNum));
+        }
+        const el = document.getElementById("leha-pack-status");
+        if (el && lehaPackIds.size > 0) {
+          const mb = ((data.totalBytes || 0) / (1024 * 1024)).toFixed(1);
+          el.textContent = `🎙️ Пакет «Льоха»: доступно ${lehaPackIds.size} термінів (${mb} МБ, з офлайн-кешем) + TTS fallback`;
+        }
+      } catch (_) {}
+    })();
+    return lehaManifestPromise;
+  }
+
+  function lehaHasItem(itemId) {
+    if (!itemId || !lehaPackIds.size) return false;
+    const m = /^lc_(\d+)$/.exec(itemId);
+    return m ? lehaPackIds.has(Number(m[1])) : false;
+  }
+
+  async function resolveCachedAudioUrl(url) {
+    if (audioBlobCache.has(url)) return audioBlobCache.get(url);
+    try {
+      let res = null;
+      const hasCaches = "caches" in window;
+      const cache = hasCaches ? await caches.open(AUDIO_CACHE_NAME).catch(() => null) : null;
+      if (cache) {
+        res = await cache.match(url);
+      }
+      if (!res && navigator.onLine) {
+        const fetched = await fetch(url);
+        if (fetched.ok) {
+          if (cache) cache.put(url, fetched.clone()).catch(() => {});
+          res = fetched;
+        }
+      }
+      if (res && res.ok) {
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        audioBlobCache.set(url, objUrl);
+        return objUrl;
+      }
+    } catch (_) {}
+    return navigator.onLine ? url : null;
+  }
+
+  async function preloadUpcomingCardAudio() {
+    if (!qzDeck.length) return;
+    const s = state.settings;
+    const candidates = [qzDeck[qzIndex], qzDeck[(qzIndex + 1) % qzDeck.length]];
+    for (const it of candidates) {
+      if (!it) continue;
+      const ov = getRec(it.id).v || "";
+      const wantLeha = ov === "leha" || s.speechEngine === "leha" || s.voicePreset === "leha";
+      if (wantLeha) {
+        await loadLehaPackManifest();
+        if (lehaHasItem(it.id)) {
+          resolveCachedAudioUrl(`audio/leha/${it.id}.mp3`);
+        }
+      }
+    }
+  }
+
+  function setTermVoiceOverride(id, voiceOverride) {
+    if (!id) return;
+    const cur = getRec(id);
+    const next = { ...cur, updated: Date.now() };
+    if (voiceOverride) next.v = voiceOverride;
+    else delete next.v;
+    state.progress[id] = next;
+    saveState();
+  }
+
   function playAudioUrl(url, rate = 1.0) {
     return new Promise((resolve, reject) => {
       const audio = new Audio(url);
@@ -723,6 +823,7 @@
     if (!word || cleanTerm.includes(" ")) return null;
     const cacheKey = `${word}|${accent}`;
     if (dictAudioCache.has(cacheKey)) return dictAudioCache.get(cacheKey);
+    if (!navigator.onLine) return null;
 
     try {
       const ctrl = new AbortController();
@@ -755,17 +856,17 @@
     }
   }
 
-  function speakViaTTS(cleanText) {
+  function speakViaTTS(cleanText, presetOverride = null) {
     if (!("speechSynthesis" in window) || !cleanText) return;
     window.speechSynthesis.cancel();
     const s = state.settings;
-    const presetKey = s.voicePreset || "neutral";
+    const presetKey = presetOverride || s.voicePreset || "neutral";
     const preset = VOICE_PRESETS[presetKey] || VOICE_PRESETS.neutral;
 
     const u = new SpeechSynthesisUtterance(cleanText);
     let targetLang = s.accent || "en-GB";
-    let pitchVal = (s.pitch || 100) / 100;
-    let rateVal = (s.rate || 95) / 100;
+    let pitchVal = presetOverride ? preset.pitch / 100 : (s.pitch || 100) / 100;
+    let rateVal = presetOverride ? preset.rate / 100 : (s.rate || 95) / 100;
     let chosenVoice = null;
 
     if (presetKey === "random_mix" && voicesCache.length) {
@@ -775,7 +876,7 @@
       pitchVal = 0.78 + Math.random() * 0.38; // 0.78..1.16 diverse timbre
       rateVal = Math.max(0.75, Math.min(1.12, rateVal + (Math.random() * 0.14 - 0.07)));
     } else {
-      if (s.voice && s.voice !== "auto") {
+      if (!presetOverride && s.voice && s.voice !== "auto") {
         chosenVoice = voicesCache.find((v) => v.name === s.voice) || null;
       }
       if (!chosenVoice && voicesCache.length) {
@@ -804,10 +905,12 @@
     if (!text) return;
     stopCurrentAudio();
     const clean = text.replace(/\(.*?\)/g, "").split("/")[0].trim();
-    const eng = state.settings.speechEngine || "hybrid";
+    const itemOverride = itemId ? getRec(itemId).v || "" : "";
+    const eng = itemOverride === "leha" ? "leha" : itemOverride === "dictionary" ? "dictionary" : itemOverride ? "tts" : state.settings.speechEngine || "hybrid";
+    const activePreset = itemOverride && VOICE_PRESETS[itemOverride] ? itemOverride : state.settings.voicePreset || "neutral";
     const rateVal = (state.settings.rate || 95) / 100;
 
-    // 1. Custom cloned voice pack (local folder upload OR hosted audio/custom/{id}.mp3)
+    // 1. Local user-loaded audio folder (highest priority when loaded)
     if (eng === "custom" || customAudioMap.size > 0) {
       const normWord = clean.toLowerCase().replace(/[^a-z0-9_-]/g, "_");
       const localUrl =
@@ -821,31 +924,48 @@
         } catch (_) {}
       }
       if (eng === "custom" && itemId) {
-        try {
-          await playAudioUrl(`audio/custom/${itemId}.mp3`, rateVal);
-          return;
-        } catch (_) {
-          // Graceful fallback to TTS if hosted file not present yet
+        const hostedCustom = await resolveCachedAudioUrl(`audio/custom/${itemId}.mp3`);
+        if (hostedCustom) {
+          try {
+            await playAudioUrl(hostedCustom, rateVal);
+            return;
+          } catch (_) {}
         }
       }
     }
 
-    // 2. Studio Dictionary HD Audio (when engine is 'dictionary' or 'hybrid' with neutral preset)
+    // 2. Hosted Cloned Voice Pack "Leha" (0-404 manifest check + Cache API offline replay)
+    const wantLehaPack = eng === "leha" || activePreset === "leha";
+    if (wantLehaPack && itemId) {
+      await loadLehaPackManifest();
+      if (lehaHasItem(itemId)) {
+        const cachedUrl = await resolveCachedAudioUrl(`audio/leha/${itemId}.mp3`);
+        if (cachedUrl) {
+          try {
+            await playAudioUrl(cachedUrl, rateVal);
+            return;
+          } catch (_) {}
+        }
+      }
+    }
+
+    // 3. Studio Dictionary HD Audio (when engine is 'dictionary' or 'hybrid' with neutral/leha fallback)
     const useDict =
       eng === "dictionary" ||
-      (eng === "hybrid" && state.settings.voicePreset === "neutral" && state.settings.voice === "auto");
-    if (useDict && navigator.onLine) {
+      (eng === "hybrid" && activePreset === "neutral" && state.settings.voice === "auto");
+    if (useDict) {
       const dictUrl = await fetchDictionaryAudioUrl(clean, state.settings.accent || "en-GB");
       if (dictUrl) {
+        const playableUrl = (await resolveCachedAudioUrl(dictUrl)) || dictUrl;
         try {
-          await playAudioUrl(dictUrl, rateVal);
+          await playAudioUrl(playableUrl, rateVal);
           return;
         } catch (_) {}
       }
     }
 
-    // 3. Offline System TTS with selected voice character, gender, pitch & speed
-    speakViaTTS(clean);
+    // 4. Offline System TTS fallback with selected voice character, gender, pitch & speed
+    speakViaTTS(clean, itemOverride && VOICE_PRESETS[itemOverride] ? itemOverride : null);
   }
 
   // =========================================================================
@@ -1186,6 +1306,11 @@
 
     document.getElementById("qz-back-term").textContent = it.term;
     document.getElementById("qz-back-pos").textContent = it.pos;
+    const termVoiceSel = document.getElementById("qz-term-voice");
+    if (termVoiceSel) {
+      termVoiceSel.value = rec.v || "";
+    }
+    preloadUpcomingCardAudio();
 
     const meaningsHtml = formatMeaningsHtml(it.meanings);
     const collocHtml = `<strong>Колокації:</strong> ${escHtml(it.collocations)}`;
@@ -1781,6 +1906,7 @@
     applySettingsToDOM();
     syncSettingsControls();
     saveState();
+    preloadUpcomingCardAudio();
     if (previewSpeak) {
       const sample = qzDeck[qzIndex]?.term || "clinical reasoning";
       speakTerm(sample, qzDeck[qzIndex]?.id || null);
@@ -1851,9 +1977,19 @@
 
     // Flashcards
     document.getElementById("qz-rotator").addEventListener("click", (e) => {
-      if (e.target.closest("button")) return;
+      if (e.target.closest("button, select")) return;
       flipCard();
     });
+    const termVoiceEl = document.getElementById("qz-term-voice");
+    if (termVoiceEl) {
+      termVoiceEl.addEventListener("change", (e) => {
+        if (!qzDeck[qzIndex]) return;
+        const val = e.target.value;
+        setTermVoiceOverride(qzDeck[qzIndex].id, val);
+        showToast(val ? `🎙️ Закріплено індивідуальний голос для «${qzDeck[qzIndex].term}»` : "Голос для слова скинуто на Авто");
+        speakTerm(qzDeck[qzIndex].term, qzDeck[qzIndex].id);
+      });
+    }
     document.getElementById("qz-flip").addEventListener("click", flipCard);
     document.getElementById("qz-prev").addEventListener("click", () => stepCard("prev"));
     document.getElementById("qz-again").addEventListener("click", () => markCurrentCard("learning"));
@@ -2313,6 +2449,7 @@
     syncSettingsControls();
     bindEvents();
     populateVoices();
+    loadLehaPackManifest();
     checkUrlSyncHash();
     initStorageDurability();
     DL.subscribe(onBackgroundChunkLoaded);

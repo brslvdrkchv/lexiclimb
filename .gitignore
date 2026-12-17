@@ -2,3 +2,6 @@ data/_staging/
 __pycache__/
 *.pyc
 .DS_Store
+
+.env
+.env.*
