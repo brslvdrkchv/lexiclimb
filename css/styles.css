@@ -1711,6 +1711,17 @@ dialog.glass-dialog[open]:where(:not([data-closing]))::backdrop {
   background: rgba(var(--accent-rgb), 0.24);
   color: var(--text);
 }
+.seg-group-compact {
+  height: 31px;
+  align-items: center;
+  padding: 2px;
+}
+.seg-group-compact .seg-btn {
+  padding: 3px 8px;
+  font-size: 0.73rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.02em;
+}
 
 /* ==========================================================================
    Toast Notifications

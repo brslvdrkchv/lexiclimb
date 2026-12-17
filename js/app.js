@@ -996,9 +996,9 @@
       document.getElementById("ambient-icon").textContent = s.ambient ? "✦" : "✧";
     }
 
-    const accentLabel = { "en-GB": "UK", "en-US": "US", "en-AU": "AU" }[s.accent] || "UK";
-    const lblEl = document.getElementById("qz-accent-lbl");
-    if (lblEl) lblEl.textContent = accentLabel;
+    document.querySelectorAll("#set-accent-group .seg-btn").forEach((b) =>
+      b.classList.toggle("active", b.dataset.val === s.accent)
+    );
 
     const quickPreset = document.getElementById("qz-voice-preset");
     if (quickPreset) quickPreset.value = s.voicePreset || "neutral";
