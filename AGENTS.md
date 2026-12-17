@@ -7,7 +7,7 @@ UI language: Ukrainian. Learner: a Ukrainian-speaking medical student.
 
 Existing features (do NOT rebuild, extend them):
 - Modes: Cards (SRS), Grid/clusters, Synonym Contrast, Cloze, Progress/Base
-- Topics: General B1–C1, B1 Roadmap, Stylistics & Idioms, Medical & Clinical (2310 items now)
+- Topics: General B1–C1, B1 Roadmap, Stylistics & Idioms, Medical & Clinical (4197 items; 12 medical clusters)
 - Voices: Standard, Female warm/clear, Male warm/deep, Clinical, Random mix; UK/US/AU accents;
   engines: studio MP3 → system TTS hybrid, custom audio pack
 - Progress: LocalStorage + IndexedDB, profiles, JSON backup, sync code

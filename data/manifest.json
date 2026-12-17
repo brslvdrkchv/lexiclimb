@@ -1,8 +1,8 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-16T22:01:49Z",
-  "totalItems": 3949,
-  "nextNumericId": 3949,
+  "generatedAt": "2026-12-16T22:41:54Z",
+  "totalItems": 4197,
+  "nextNumericId": 4197,
   "modules": {
     "general": {
       "label": "General B1–C1",
@@ -88,12 +88,14 @@
     },
     "medical": {
       "label": "Medical & Clinical",
-      "count": 2189,
-      "chunkCount": 13,
+      "count": 2437,
+      "chunkCount": 15,
       "topics": [
         "Med-Cluster 01: Gross & Clinical Anatomy",
+        "Med-Cluster 12: Clinical Communication",
         "Med-Cluster 08: Endocrinology & Metabolism",
         "Med-Cluster 10: Otolaryngology (ENT) & Head/Neck",
+        "Med-Cluster 11: Forensic Medicine & Medical Law",
         "Med-Cluster 06: General & Operative Surgery",
         "Med-Cluster 07: Internal Medicine & Propedeutics",
         "Med-Cluster 09: Ophthalmology & Visual Sciences",
@@ -120,8 +122,10 @@
       ],
       "clusters": [
         "anatomy",
+        "clinical_communication",
         "endocrinology",
         "ent",
+        "forensic_law",
         "general_surgery",
         "internal_medicine",
         "ophthalmology",
@@ -129,11 +133,9 @@
         "pathophysiology",
         "pharmacology",
         "radiology",
-        "clinical_communication",
         "oncology",
         "academic_medicine",
         "medical_education",
-        "forensic_law",
         "gastroenterology",
         "healthcare_systems",
         "emergency_trauma",
@@ -414,6 +416,28 @@
       "bytes": 122690
     },
     {
+      "id": "medical/cluster_clinical_communication",
+      "module": "medical",
+      "file": "data/medical/cluster_clinical_communication.json",
+      "legacy": false,
+      "count": 129,
+      "topics": [
+        "Med-Cluster 12: Clinical Communication"
+      ],
+      "clusters": [
+        "clinical_communication"
+      ],
+      "levels": [
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        4068,
+        4196
+      ],
+      "bytes": 105694
+    },
+    {
       "id": "medical/cluster_endocrinology",
       "module": "medical",
       "file": "data/medical/cluster_endocrinology.json",
@@ -458,6 +482,28 @@
         3315
       ],
       "bytes": 127728
+    },
+    {
+      "id": "medical/cluster_forensic_law",
+      "module": "medical",
+      "file": "data/medical/cluster_forensic_law.json",
+      "legacy": false,
+      "count": 119,
+      "topics": [
+        "Med-Cluster 11: Forensic Medicine & Medical Law"
+      ],
+      "clusters": [
+        "forensic_law"
+      ],
+      "levels": [
+        "B2",
+        "C1"
+      ],
+      "idRange": [
+        3949,
+        4067
+      ],
+      "bytes": 97770
     },
     {
       "id": "medical/cluster_general_surgery",
@@ -1169,6 +1215,24 @@
         "B2": 71,
         "B1": 36,
         "C1": 51
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 11: Forensic Medicine & Medical Law",
+      "count": 119,
+      "levels": {
+        "B2": 75,
+        "C1": 44
+      }
+    },
+    {
+      "module": "medical",
+      "topic": "Med-Cluster 12: Clinical Communication",
+      "count": 129,
+      "levels": {
+        "B2": 101,
+        "C1": 28
       }
     },
     {
