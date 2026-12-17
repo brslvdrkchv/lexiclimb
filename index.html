@@ -173,11 +173,15 @@
             </button>
             <select class="voice-quick-select" id="qz-voice-preset" title="Швидкий вибір характеру голосу" aria-label="Характер голосу">
               <option value="neutral">Стандартний</option>
+              <option value="leha">🎙️ Льоха (AI Pack)</option>
               <option value="warm_f">Жіночий теплий</option>
               <option value="crisp_f">Жіночий чіткий</option>
+              <option value="academic_f">🎓 Професорка</option>
               <option value="warm_m">Чоловічий теплий</option>
               <option value="deep_m">Чоловічий грубий</option>
+              <option value="surgical_m">🩺 Хірург (низький)</option>
               <option value="clinical">Клінічний (пов.)</option>
+              <option value="energetic">⚡ Інтенсив</option>
               <option value="random_mix">Мікс голосів 🎲</option>
             </select>
             <button type="button" class="btn btn-sm" id="qz-speak" title="Озвучити термін (S)">
@@ -231,6 +235,14 @@
                     <span class="fc-back-ipa hidden" id="qz-back-ipa"></span>
                   </div>
                   <div class="fc-pills">
+                    <select class="voice-quick-select" id="qz-term-voice" title="Закріпити індивідуальний голос за цим словом" aria-label="Голос для цього слова" style="height:26px;font-size:0.72rem;padding:0 20px 0 7px;">
+                      <option value="">Голос: Авто</option>
+                      <option value="leha">📌 Льоха AI</option>
+                      <option value="dictionary">📌 Словник HD</option>
+                      <option value="clinical">📌 Клінічний</option>
+                      <option value="warm_f">📌 Жін. теплий</option>
+                      <option value="deep_m">📌 Чол. грубий</option>
+                    </select>
                     <button type="button" class="btn btn-sm" id="qz-speak-back" aria-label="Озвучити">🔊</button>
                     <button type="button" class="star-btn" id="qz-star-back" title="Додати в обрані (F)" aria-label="Додати в обрані">☆</button>
                   </div>
@@ -581,10 +593,11 @@
         <div class="setting-row">
           <div class="setting-meta">
             <span class="setting-name">Спосіб озвучки (Движок)</span>
-            <span class="setting-desc">Студійний словниковий MP3, системний синтез або кастомний аудіо-пак</span>
+            <span class="setting-desc" id="leha-pack-status">Пакет «Льоха» (клонований голос для медтермінів), словниковий HD або системний синтез</span>
           </div>
           <select class="glass-select" id="set-speech-engine" style="width:225px;height:34px;">
-            <option value="hybrid">Гібрид (Студійний MP3 → Синтез)</option>
+            <option value="hybrid">Гібрид (Пакет / Студійний → Синтез)</option>
+            <option value="leha">🎙️ Пакет «Льоха» (Cloned AI → Синтез)</option>
             <option value="dictionary">Словникова студійна (Online HD)</option>
             <option value="tts">Системний синтез (Офлайн, всі тембри)</option>
             <option value="custom">Кастомний голос (audio/custom/ або папка)</option>
@@ -594,15 +607,19 @@
         <div class="setting-row">
           <div class="setting-meta">
             <span class="setting-name">Характер і тембр голосу</span>
-            <span class="setting-desc">Чоловічі, жіночі, теплі, грубі, клінічні та випадковий мікс</span>
+            <span class="setting-desc">Клонований голос Льохи, чоловічі, жіночі, теплі, грубі, клінічні та мікс</span>
           </div>
           <select class="glass-select" id="set-voice-preset" style="width:225px;height:34px;">
             <option value="neutral">🎙️ Стандартний (Нейтральний)</option>
+            <option value="leha">🔥 Льоха (Cloned AI Voice + Male TTS)</option>
             <option value="warm_f">👩 Жіночий теплий (Warm Female)</option>
             <option value="crisp_f">👩 Жіночий чіткий (Academic UK/US)</option>
+            <option value="academic_f">🎓 Професорка (Повільний академ.)</option>
             <option value="warm_m">👨 Чоловічий теплий (Calm Male)</option>
             <option value="deep_m">🧔 Чоловічий грубий / низький (Deep)</option>
+            <option value="surgical_m">🩺 Хірург (Чіткий низький тембр)</option>
             <option value="clinical">🩺 Клінічний диктор (Повільно й чітко)</option>
+            <option value="energetic">⚡ Інтенсив (Швидкий темп)</option>
             <option value="random_mix">🎲 Випадковий голос щоразу (Мікс)</option>
           </select>
         </div>
