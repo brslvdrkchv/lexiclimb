@@ -178,62 +178,58 @@ button, input, select, textarea {
 }
 
 .ambient-grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.032;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: none;
 }
 
 .ambient-orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(84px);
-  opacity: 0.44;
-  will-change: transform;
-  transition: opacity 0.45s var(--ease-tech), background 0.6s var(--ease-tech);
+  opacity: 0.48;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.45s var(--ease-tech);
 }
-[data-theme="frost"] .ambient-orb { opacity: 0.32; }
-[data-theme="carbon"] .ambient-orb { opacity: 0.22; }
+[data-theme="frost"] .ambient-orb { opacity: 0.34; }
+[data-theme="carbon"] .ambient-orb { opacity: 0.24; }
 
 .orb-1 {
-  width: 560px;
-  height: 560px;
-  top: -140px;
-  left: -90px;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.78), transparent 68%);
+  width: 760px;
+  height: 760px;
+  top: -220px;
+  left: -170px;
+  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.52) 0%, rgba(var(--accent-rgb), 0.18) 38%, transparent 70%);
 }
 .orb-2 {
-  width: 520px;
-  height: 520px;
-  top: 18%;
-  right: -110px;
-  background: radial-gradient(circle, rgba(var(--accent-2-rgb), 0.68), transparent 68%);
+  width: 700px;
+  height: 700px;
+  top: 12%;
+  right: -190px;
+  background: radial-gradient(circle, rgba(var(--accent-2-rgb), 0.46) 0%, rgba(var(--accent-2-rgb), 0.15) 38%, transparent 70%);
 }
 .orb-3 {
-  width: 620px;
-  height: 440px;
-  bottom: -140px;
-  left: 22%;
-  background: radial-gradient(circle, rgba(var(--accent-rgb), 0.44), rgba(var(--success-rgb), 0.22) 45%, transparent 72%);
+  width: 780px;
+  height: 600px;
+  bottom: -210px;
+  left: 16%;
+  background: radial-gradient(ellipse, rgba(var(--accent-rgb), 0.30) 0%, rgba(var(--success-rgb), 0.12) 42%, transparent 72%);
 }
 
 .ambient-beam {
   position: absolute;
-  top: 22%;
+  top: 16%;
   left: 50%;
-  width: 920px;
-  height: 240px;
+  width: 1040px;
+  height: 360px;
+  pointer-events: none;
   transform: translateX(-50%) rotate(-9deg);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(var(--accent-rgb), 0.16) 28%,
-    rgba(var(--accent-2-rgb), 0.18) 65%,
-    transparent 100%
+  background: radial-gradient(
+    ellipse 50% 46% at 50% 50%,
+    rgba(var(--accent-rgb), 0.13) 0%,
+    rgba(var(--accent-2-rgb), 0.08) 48%,
+    transparent 76%
   );
-  filter: blur(56px);
   opacity: 0.85;
-  transition: opacity 0.45s var(--ease-tech), background 0.6s var(--ease-tech);
+  transition: opacity 0.45s var(--ease-tech);
 }
 [data-theme="carbon"] .ambient-beam { opacity: 0.42; }
 [data-theme="frost"] .ambient-beam { opacity: 0.55; }
@@ -241,14 +237,18 @@ button, input, select, textarea {
 
 @media (prefers-reduced-motion: no-preference) {
   [data-ambient="on"][data-motion="full"] .orb-1 {
-    animation: orbDriftA 26s ease-in-out infinite alternate;
+    animation: orbDriftA 28s ease-in-out infinite alternate;
   }
   [data-ambient="on"][data-motion="full"] .orb-2 {
-    animation: orbDriftB 32s ease-in-out infinite alternate;
+    animation: orbDriftB 34s ease-in-out infinite alternate;
   }
   [data-ambient="on"][data-motion="full"] .orb-3 {
-    animation: orbDriftC 28s ease-in-out infinite alternate;
+    animation: orbDriftC 30s ease-in-out infinite alternate;
   }
+}
+
+[data-tab-hidden="true"] .ambient-orb {
+  animation-play-state: paused !important;
 }
 
 [data-ambient="off"] .ambient-orb {
@@ -1191,6 +1191,11 @@ button, input, select, textarea {
   justify-content: space-between;
   gap: 10px;
   border-top: 2px solid rgba(var(--accent-rgb), 0.25);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(var(--surface-rgb), min(0.92, calc(var(--glass-alpha) + 0.16)));
+  content-visibility: auto;
+  contain-intrinsic-size: auto 190px;
 }
 .word-card[data-status="mastered"] {
   border-top-color: rgba(var(--success-rgb), 0.65);
@@ -1473,6 +1478,8 @@ button, input, select, textarea {
   border-bottom: 1px solid var(--glass-border);
   cursor: pointer;
   transition: background-color 0.18s var(--ease-tech);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 54px;
 }
 .topic-row:last-child { border-bottom: none; }
 .topic-row:hover { background: rgba(var(--accent-rgb), 0.10); }

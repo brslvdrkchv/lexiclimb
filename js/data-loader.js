@@ -52,31 +52,50 @@
     const regStr = raw.register && REGISTER_LABELS[raw.register] ? raw.register : "neutral";
     const translationUk = String(raw.translation_uk || raw.meanings || "").trim();
 
+    const termStr = String(raw.term || "").trim();
+    const defStr = String(raw.definition_en || "").trim();
+    const layStr = String(raw.lay_equivalent || "").trim();
+    const clusStr = String(raw.cluster || "").trim();
+    const collStr = collArr.join("; ");
+    const searchBlob = [
+      termStr,
+      translationUk,
+      collStr,
+      defStr,
+      layStr,
+      clusStr,
+      synArr.join(" "),
+      tagsArr.join(" "),
+    ]
+      .join("\n")
+      .toLowerCase();
+
     return {
       id: raw.id,
       idx: idx >= 0 ? idx : items.length,
       mod: raw.module || fallbackMod || "general",
       lvl: LVLS.includes(raw.level) ? raw.level : "B1",
       top: String(raw.topic || "").trim(),
-      cluster: String(raw.cluster || "").trim(),
+      cluster: clusStr,
       tier: typeStr === "extension" ? 1 : 0,
       type: typeStr,
       posCode: POS_TO_CODE[posStr] ?? 1,
       pos: posStr,
-      term: String(raw.term || "").trim(),
+      term: termStr,
       ipa: String(raw.ipa || "").trim(),
       meanings: translationUk,
       translation_uk: translationUk,
-      definition_en: String(raw.definition_en || "").trim(),
+      definition_en: defStr,
       collocationsArr: collArr,
-      collocations: collArr.join("; "),
+      collocations: collStr,
       synonyms: synArr,
       register: regStr,
       registerLabel: REGISTER_LABELS[regStr],
-      lay_equivalent: String(raw.lay_equivalent || "").trim(),
+      lay_equivalent: layStr,
       tags: tagsArr,
       source: String(raw.source || "").trim(),
       example: String(raw.example || "").trim(),
+      _search: searchBlob,
     };
   }
 

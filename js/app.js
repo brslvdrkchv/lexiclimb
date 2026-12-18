@@ -15,15 +15,21 @@
   const DAY_MS = 86400000;
   const SRS_INTERVAL_DAYS = [0, 1, 3, 7, 16, 35];
 
+  const IS_LOW_POWER_DEVICE = Boolean(
+    navigator.connection?.saveData ||
+    (navigator.deviceMemory && navigator.deviceMemory <= 4) ||
+    (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && window.innerWidth < 900)
+  );
+
   const DEFAULT_SETTINGS = {
     theme: "obsidian",
-    blur: 20,
-    alpha: 56,
-    motion: "full",
+    blur: IS_LOW_POWER_DEVICE ? 12 : 18,
+    alpha: IS_LOW_POWER_DEVICE ? 66 : 56,
+    motion: IS_LOW_POWER_DEVICE ? "minimal" : "full",
     flipMode: "3d",
     fontScale: 100,
-    ambient: true,
-    sheen: true,
+    ambient: !IS_LOW_POWER_DEVICE,
+    sheen: !IS_LOW_POWER_DEVICE,
     deckOrder: "srs",
     dailyGoal: 20,
     quizSync: true,
@@ -1139,19 +1145,7 @@
       } else if (f.status !== "all" && rec.s !== f.status) {
         return false;
       }
-      if (
-        q &&
-        !(
-          x.term.toLowerCase().includes(q) ||
-          x.meanings.toLowerCase().includes(q) ||
-          x.collocations.toLowerCase().includes(q) ||
-          (x.definition_en && x.definition_en.toLowerCase().includes(q)) ||
-          (x.lay_equivalent && x.lay_equivalent.toLowerCase().includes(q)) ||
-          (x.cluster && x.cluster.toLowerCase().includes(q)) ||
-          (x.synonyms && x.synonyms.some((s) => s.toLowerCase().includes(q))) ||
-          (x.tags && x.tags.some((t) => t.toLowerCase().includes(q)))
-        )
-      ) {
+      if (q && !(x._search ? x._search.includes(q) : x.term.toLowerCase().includes(q))) {
         return false;
       }
       return true;
@@ -1963,16 +1957,22 @@
 
     const fSearch = document.getElementById("f-search");
     const fClear = document.getElementById("f-search-clear");
+    let searchDebounceTimer = null;
     fSearch.addEventListener("input", () => {
       state.ui.filters.search = fSearch.value;
       fClear.classList.toggle("hidden", !fSearch.value);
-      onFilterChange();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => onFilterChange(), 90);
     });
     fClear.addEventListener("click", () => {
+      clearTimeout(searchDebounceTimer);
       fSearch.value = "";
       state.ui.filters.search = "";
       fClear.classList.add("hidden");
       onFilterChange();
+    });
+    document.addEventListener("visibilitychange", () => {
+      document.documentElement.dataset.tabHidden = document.hidden ? "true" : "false";
     });
 
     // Flashcards
